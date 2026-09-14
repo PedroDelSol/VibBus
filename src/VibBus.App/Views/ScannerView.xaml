@@ -1,0 +1,33 @@
+<UserControl x:Class="VibBus.App.Views.ScannerView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignHeight="560" d:DesignWidth="1000">
+    <Grid Margin="24">
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+        <TextBlock Style="{StaticResource TitreVue}" Text="{Binding Source={StaticResource Textes}, Path=TitreScanner}" />
+        <Border Grid.Row="1" Style="{StaticResource Carte}">
+            <StackPanel>
+                <UniformGrid Columns="7">
+                    <StackPanel Margin="0,0,10,0"><Label Content="{Binding Source={StaticResource Textes}, Path=CodeFonction}" /><ComboBox SelectedIndex="2"><ComboBoxItem Content="FC01" /><ComboBoxItem Content="FC02" /><ComboBoxItem Content="FC03" /><ComboBoxItem Content="FC04" /></ComboBox></StackPanel>
+                    <StackPanel Margin="0,0,10,0"><Label Content="{Binding Source={StaticResource Textes}, Path=AdresseDebut}" /><TextBox Text="0" /></StackPanel>
+                    <StackPanel Margin="0,0,10,0"><Label Content="{Binding Source={StaticResource Textes}, Path=AdresseFin}" /><TextBox Text="2000" /></StackPanel>
+                    <StackPanel Margin="0,0,10,0"><Label Content="{Binding Source={StaticResource Textes}, Path=TailleTrame}" /><TextBox Text="1" /></StackPanel>
+                    <StackPanel Margin="0,0,10,0"><Label Content="{Binding Source={StaticResource Textes}, Path=Timeout}" /><TextBox Text="500" /></StackPanel>
+                    <StackPanel Margin="0,0,10,0"><Label Content="{Binding Source={StaticResource Textes}, Path=Retries}" /><TextBox Text="3" /></StackPanel>
+                    <StackPanel><Label Content="{Binding Source={StaticResource Textes}, Path=DelaiInterTrame}" /><TextBox Text="50" /></StackPanel>
+                </UniformGrid>
+                <StackPanel Orientation="Horizontal" Margin="0,22,0,0">
+                    <Button Style="{StaticResource BoutonPrincipal}" Content="{Binding Source={StaticResource Textes}, Path=Demarrer}" />
+                    <Button Content="{Binding Source={StaticResource Textes}, Path=Pause}" IsEnabled="False" />
+                    <Button Content="{Binding Source={StaticResource Textes}, Path=Reprendre}" IsEnabled="False" />
+                    <Button Content="{Binding Source={StaticResource Textes}, Path=Stop}" IsEnabled="False" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+        <Border Grid.Row="2" Style="{StaticResource Carte}" Margin="0,16,0,0">
+            <TextBlock Text="{Binding Source={StaticResource Textes}, Path=FonctionEnPreparation}" Foreground="{StaticResource TexteSecondaire}" HorizontalAlignment="Center" VerticalAlignment="Center" />
+        </Border>
+    </Grid>
+</UserControl>

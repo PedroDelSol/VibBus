@@ -1,0 +1,48 @@
+<UserControl x:Class="VibBus.App.Views.ConnexionView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignHeight="560" d:DesignWidth="1000">
+    <Grid Margin="24">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+        <TextBlock Style="{StaticResource TitreVue}" Text="{Binding Source={StaticResource Textes}, Path=TitreConnexion}" />
+        <Border Grid.Row="1" Style="{StaticResource Carte}" MaxWidth="820" HorizontalAlignment="Left">
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="180" />
+                    <ColumnDefinition Width="220" />
+                    <ColumnDefinition Width="150" />
+                    <ColumnDefinition Width="120" />
+                </Grid.ColumnDefinitions>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                </Grid.RowDefinitions>
+                <Label Grid.Row="0" Grid.Column="0" Content="{Binding Source={StaticResource Textes}, Path=Mode}" />
+                <ComboBox Grid.Row="1" Grid.Column="0" SelectedIndex="0"><ComboBoxItem Content="TCP" /><ComboBoxItem Content="RTU" /></ComboBox>
+                <Label Grid.Row="0" Grid.Column="1" Content="{Binding Source={StaticResource Textes}, Path=AdresseIp}" />
+                <TextBox Grid.Row="1" Grid.Column="1" Margin="0,0,12,0" Text="192.168.1.10" />
+                <Label Grid.Row="0" Grid.Column="2" Content="{Binding Source={StaticResource Textes}, Path=Port}" />
+                <TextBox Grid.Row="1" Grid.Column="2" Margin="0,0,12,0" Text="502" />
+                <Label Grid.Row="0" Grid.Column="3" Content="{Binding Source={StaticResource Textes}, Path=UnitId}" />
+                <TextBox Grid.Row="1" Grid.Column="3" Text="1" />
+                <StackPanel Grid.Row="2" Grid.Column="0" Grid.ColumnSpan="4" Orientation="Horizontal" Margin="0,22,0,0">
+                    <Button Style="{StaticResource BoutonPrincipal}" Content="{Binding Source={StaticResource Textes}, Path=Connecter}" />
+                    <Button Content="{Binding Source={StaticResource Textes}, Path=Deconnecter}" IsEnabled="False" />
+                </StackPanel>
+                <StackPanel Grid.Row="3" Grid.Column="0" Grid.ColumnSpan="4" Orientation="Horizontal" Margin="0,20,0,0">
+                    <TextBlock Text="{Binding Source={StaticResource Textes}, Path=EtatConnexion}" Foreground="{StaticResource TexteSecondaire}" />
+                    <TextBlock Text=" : " Foreground="{StaticResource TexteSecondaire}" />
+                    <TextBlock Text="{Binding Source={StaticResource Textes}, Path=NonConnecte}" Foreground="{StaticResource Avertissement}" FontWeight="SemiBold" />
+                </StackPanel>
+            </Grid>
+        </Border>
+    </Grid>
+</UserControl>

@@ -1,0 +1,54 @@
+<Window x:Class="VibBus.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vues="clr-namespace:VibBus.App.Views"
+        mc:Ignorable="d"
+        Title="VibBus"
+        Width="1280"
+        Height="780"
+        MinWidth="960"
+        MinHeight="640"
+        WindowStartupLocation="CenterScreen">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="72" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="30" />
+        </Grid.RowDefinitions>
+
+        <Border Grid.Row="0" Background="{StaticResource FondPanneau}" BorderBrush="{StaticResource Bordure}" BorderThickness="0,0,0,1">
+            <Grid Margin="22,0">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="VibBus" FontSize="25" FontWeight="Bold" Foreground="{StaticResource Accent}" />
+                    <TextBlock Text="{Binding Source={StaticResource Textes}, Path=Slogan}" Foreground="{StaticResource TexteSecondaire}" />
+                </StackPanel>
+                <Border Grid.Column="1" BorderBrush="{StaticResource Accent}" BorderThickness="1" CornerRadius="3" Padding="10,5" VerticalAlignment="Center">
+                    <TextBlock Text="{Binding VersionApplication}" Foreground="{StaticResource Accent}" />
+                </Border>
+            </Grid>
+        </Border>
+
+        <TabControl Grid.Row="1" Margin="16">
+            <TabItem Header="{Binding Source={StaticResource Textes}, Path=OngletConnexion}"><vues:ConnexionView /></TabItem>
+            <TabItem Header="{Binding Source={StaticResource Textes}, Path=OngletScanner}"><vues:ScannerView /></TabItem>
+            <TabItem Header="{Binding Source={StaticResource Textes}, Path=OngletAnalyse}"><vues:AnalyseView /></TabItem>
+            <TabItem Header="{Binding Source={StaticResource Textes}, Path=OngletMonitoring}"><vues:MonitoringView /></TabItem>
+            <TabItem Header="{Binding Source={StaticResource Textes}, Path=OngletConsole}"><vues:ConsoleView /></TabItem>
+            <TabItem Header="{Binding Source={StaticResource Textes}, Path=OngletCalculatrice}"><vues:CalculatriceView /></TabItem>
+            <TabItem Header="{Binding Source={StaticResource Textes}, Path=OngletAPropos}"><vues:AProposView /></TabItem>
+        </TabControl>
+
+        <Border Grid.Row="2" Background="{StaticResource FondPanneau}" BorderBrush="{StaticResource Bordure}" BorderThickness="0,1,0,0">
+            <Grid Margin="16,0">
+                <TextBlock Text="{Binding StatutApplication}" Foreground="{StaticResource TexteSecondaire}" />
+                <TextBlock Text="{Binding Source={StaticResource Textes}, Path=LectureSeule}" HorizontalAlignment="Right" Foreground="{StaticResource Accent}" />
+            </Grid>
+        </Border>
+    </Grid>
+</Window>

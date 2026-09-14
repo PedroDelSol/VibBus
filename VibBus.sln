@@ -1,0 +1,33 @@
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibBus.App", "src\VibBus.App\VibBus.App.csproj", "{A7B52EEA-A936-4A1E-AD0B-77E50BC94A37}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibBus.Core", "src\VibBus.Core\VibBus.Core.csproj", "{A4408C20-DBA4-40ED-822F-A3A9E6796507}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VibBus.Tests", "tests\VibBus.Tests\VibBus.Tests.csproj", "{F2D206F5-37F8-47CE-AC95-F5C06487F169}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|Any CPU = Debug|Any CPU
+		Release|Any CPU = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{A7B52EEA-A936-4A1E-AD0B-77E50BC94A37}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A7B52EEA-A936-4A1E-AD0B-77E50BC94A37}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A7B52EEA-A936-4A1E-AD0B-77E50BC94A37}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A7B52EEA-A936-4A1E-AD0B-77E50BC94A37}.Release|Any CPU.Build.0 = Release|Any CPU
+		{A4408C20-DBA4-40ED-822F-A3A9E6796507}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{A4408C20-DBA4-40ED-822F-A3A9E6796507}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{A4408C20-DBA4-40ED-822F-A3A9E6796507}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{A4408C20-DBA4-40ED-822F-A3A9E6796507}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F2D206F5-37F8-47CE-AC95-F5C06487F169}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F2D206F5-37F8-47CE-AC95-F5C06487F169}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F2D206F5-37F8-47CE-AC95-F5C06487F169}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F2D206F5-37F8-47CE-AC95-F5C06487F169}.Release|Any CPU.Build.0 = Release|Any CPU
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

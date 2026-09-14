@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net48</TargetFramework>
+    <RootNamespace>VibBus.Core</RootNamespace>
+    <AssemblyName>VibBus.Core</AssemblyName>
+    <Product>VibBus</Product>
+    <Company>Pierre Vibert</Company>
+    <Authors>Pierre Vibert</Authors>
+    <Description>Coeur métier de VibBus</Description>
+    <Copyright>Copyright © Pierre Vibert</Copyright>
+    <Version>0.1.0</Version>
+  </PropertyGroup>
+</Project>
