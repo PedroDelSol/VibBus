@@ -13,6 +13,8 @@ namespace VibBus.Core.Communication
     {
         bool EstConnecte { get; }
 
+        void ConfigurerTimeout(int timeoutMillisecondes);
+
         Task ConnecterAsync(CancellationToken jetonAnnulation);
 
         Task DeconnecterAsync();

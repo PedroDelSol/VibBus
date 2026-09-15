@@ -11,10 +11,19 @@
     <Authors>Pierre Vibert</Authors>
     <Description>VibBus - Le sniffeur qu'il te faut</Description>
     <Copyright>Copyright © Pierre Vibert</Copyright>
-    <Version>0.1.0</Version>
+    <Version>1.0.0</Version>
     <ApplicationIcon />
   </PropertyGroup>
   <ItemGroup>
     <ProjectReference Include="..\VibBus.Core\VibBus.Core.csproj" />
+  </ItemGroup>
+  <ItemGroup>
+    <Resource Include="Resources\AvatarPierre.jpg" />
+    <Resource Include="Resources\LogoVibBus.png" />
+  </ItemGroup>
+  <ItemGroup>
+    <None Include="..\..\LICENSE" Link="LICENSE" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\Licenses\**\*" Link="Licenses\%(RecursiveDir)%(Filename)%(Extension)" CopyToOutputDirectory="PreserveNewest" />
+    <None Include="..\..\README.md" Link="README.md" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 </Project>

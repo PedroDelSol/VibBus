@@ -4,8 +4,13 @@
     <RootNamespace>VibBus.Tests</RootNamespace>
     <AssemblyName>VibBus.Tests</AssemblyName>
     <IsPackable>false</IsPackable>
+    <IsTestProject>true</IsTestProject>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="18.10.0" />
+    <PackageReference Include="MSTest.TestAdapter" Version="4.4.0" />
+    <PackageReference Include="MSTest.TestFramework" Version="4.4.0" />
+    <ProjectReference Include="..\..\src\VibBus.App\VibBus.App.csproj" />
     <ProjectReference Include="..\..\src\VibBus.Core\VibBus.Core.csproj" />
   </ItemGroup>
 </Project>

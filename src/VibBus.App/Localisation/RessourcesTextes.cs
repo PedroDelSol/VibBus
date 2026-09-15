@@ -1,5 +1,8 @@
+using System;
+using System.ComponentModel;
 using System.Globalization;
 using System.Resources;
+using System.Threading;
 
 namespace VibBus.App.Localisation
 {
@@ -7,14 +10,42 @@ namespace VibBus.App.Localisation
     /// Expose les ressources localisées aux liaisons XAML.
     /// Le français est la langue neutre et reste donc la langue par défaut.
     /// </summary>
-    public sealed class RessourcesTextes
+    public sealed class RessourcesTextes : INotifyPropertyChanged
     {
         private static readonly ResourceManager Gestionnaire =
             new ResourceManager("VibBus.App.Resources.Textes", typeof(RessourcesTextes).Assembly);
 
+        public RessourcesTextes()
+        {
+            CultureModifiee += CultureModifieeInterne;
+        }
+
+        public static event EventHandler CultureModifiee;
+
+        public event PropertyChangedEventHandler PropertyChanged;
+
+        public static void ChangerCulture(string codeLangue)
+        {
+            var culture = new CultureInfo(string.Equals(codeLangue, "en", StringComparison.OrdinalIgnoreCase) ? "en" : "fr");
+            Thread.CurrentThread.CurrentCulture = culture;
+            Thread.CurrentThread.CurrentUICulture = culture;
+            CultureInfo.DefaultThreadCurrentCulture = culture;
+            CultureInfo.DefaultThreadCurrentUICulture = culture;
+            CultureModifiee?.Invoke(null, EventArgs.Empty);
+        }
+
         private static string Lire(string cle)
         {
             return Gestionnaire.GetString(cle, CultureInfo.CurrentUICulture) ?? cle;
+        }
+
+        public string this[string cle] => Lire(cle);
+
+        public static string Obtenir(string cle) => Lire(cle);
+
+        private void CultureModifieeInterne(object sender, EventArgs e)
+        {
+            PropertyChanged?.Invoke(this, new PropertyChangedEventArgs(string.Empty));
         }
 
         public string Slogan => Lire(nameof(Slogan));
@@ -52,7 +83,6 @@ namespace VibBus.App.Localisation
         public string TitreConsole => Lire(nameof(TitreConsole));
         public string TitreCalculatrice => Lire(nameof(TitreCalculatrice));
         public string TitreAPropos => Lire(nameof(TitreAPropos));
-        public string FonctionEnPreparation => Lire(nameof(FonctionEnPreparation));
         public string LectureSeule => Lire(nameof(LectureSeule));
         public string Auteur => Lire(nameof(Auteur));
         public string Licence => Lire(nameof(Licence));

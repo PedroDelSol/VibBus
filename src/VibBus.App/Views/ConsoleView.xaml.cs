@@ -1,2 +1,27 @@
 using System.Windows.Controls;
-namespace VibBus.App.Views { public partial class ConsoleView : UserControl { public ConsoleView() { InitializeComponent(); } } }
+using System.Collections.Specialized;
+using VibBus.App.ViewModels;
+namespace VibBus.App.Views
+{
+    public partial class ConsoleView : UserControl
+    {
+        private ConsoleViewModel _vueModele;
+
+        public ConsoleView() { InitializeComponent(); }
+
+        private void ConsoleView_DataContextChanged(object sender, System.Windows.DependencyPropertyChangedEventArgs e)
+        {
+            if (_vueModele != null) _vueModele.Trames.CollectionChanged -= Trames_CollectionChanged;
+            _vueModele = e.NewValue as ConsoleViewModel;
+            if (_vueModele != null) _vueModele.Trames.CollectionChanged += Trames_CollectionChanged;
+        }
+
+        private void Trames_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (_vueModele?.AutoScroll == true && ListeTrames.Items.Count > 0)
+            {
+                ListeTrames.ScrollIntoView(ListeTrames.Items[ListeTrames.Items.Count - 1]);
+            }
+        }
+    }
+}

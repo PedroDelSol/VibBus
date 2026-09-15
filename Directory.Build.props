@@ -4,5 +4,7 @@
     <Nullable>disable</Nullable>
     <Deterministic>true</Deterministic>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    <!-- Évite une recherche de SDK Windows 7 inutile avec les SDK dotnet récents. -->
+    <_EnableDefaultWindowsPlatform>false</_EnableDefaultWindowsPlatform>
   </PropertyGroup>
 </Project>

@@ -9,6 +9,7 @@
                 <ResourceDictionary Source="/VibBus;component/Resources/ThemeSombre.xaml" />
             </ResourceDictionary.MergedDictionaries>
             <localisation:RessourcesTextes x:Key="Textes" />
+            <BooleanToVisibilityConverter x:Key="BooleenVersVisibilite" />
         </ResourceDictionary>
     </Application.Resources>
 </Application>

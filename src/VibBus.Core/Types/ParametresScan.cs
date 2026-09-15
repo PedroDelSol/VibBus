@@ -14,7 +14,10 @@ namespace VibBus.Core.Types
 
         public int TimeoutMillisecondes { get; set; } = 500;
 
-        public int NombreTentatives { get; set; } = 3;
+        /// <summary>
+        /// Nombre de nouvelles tentatives après la requête initiale.
+        /// </summary>
+        public int NombreRetries { get; set; } = 3;
 
         public int DelaiInterTrameMillisecondes { get; set; } = 50;
 
@@ -30,9 +33,19 @@ namespace VibBus.Core.Types
                 throw new ArgumentOutOfRangeException(nameof(TailleTrame), "La taille de trame doit être supérieure à zéro.");
             }
 
-            if (TimeoutMillisecondes <= 0 || NombreTentatives < 0 || DelaiInterTrameMillisecondes < 0)
+            if (TimeoutMillisecondes <= 0 || NombreRetries < 0 || DelaiInterTrameMillisecondes < 0)
             {
                 throw new ArgumentOutOfRangeException("Les paramètres temporels du scan sont invalides.");
+            }
+
+            var tailleMaximale = CodeFonction == CodeFonctionModbus.LectureCoils ||
+                                 CodeFonction == CodeFonctionModbus.LectureEntreesDiscretes
+                ? 2000
+                : 125;
+
+            if (TailleTrame > tailleMaximale)
+            {
+                throw new ArgumentOutOfRangeException(nameof(TailleTrame), "La taille de trame dépasse la limite Modbus du code fonction sélectionné.");
             }
         }
     }

@@ -39,9 +39,119 @@
   <data name="TitreConsole" xml:space="preserve"><value>Console protocole TX/RX</value></data>
   <data name="TitreCalculatrice" xml:space="preserve"><value>Calculatrice Modbus</value></data>
   <data name="TitreAPropos" xml:space="preserve"><value>À propos de VibBus</value></data>
-  <data name="FonctionEnPreparation" xml:space="preserve"><value>Cette fonction sera ajoutée lors de l'étape correspondante du développement.</value></data>
   <data name="LectureSeule" xml:space="preserve"><value>Lecture seule — aucune commande Modbus d'écriture n'est exposée.</value></data>
   <data name="Auteur" xml:space="preserve"><value>Auteur</value></data>
   <data name="Licence" xml:space="preserve"><value>Licence</value></data>
   <data name="Version" xml:space="preserve"><value>Version</value></data>
+  <data name="Fichier" xml:space="preserve"><value>Fichier</value></data>
+  <data name="Nouveau" xml:space="preserve"><value>Nouveau</value></data>
+  <data name="Ouvrir" xml:space="preserve"><value>Ouvrir...</value></data>
+  <data name="ProjetsRecents" xml:space="preserve"><value>Projets récents</value></data>
+  <data name="Enregistrer" xml:space="preserve"><value>Enregistrer</value></data>
+  <data name="EnregistrerSous" xml:space="preserve"><value>Enregistrer sous...</value></data>
+  <data name="ExporterCsv" xml:space="preserve"><value>Exporter CSV...</value></data>
+  <data name="ExporterExcel" xml:space="preserve"><value>Exporter Excel...</value></data>
+  <data name="Quitter" xml:space="preserve"><value>Quitter</value></data>
+  <data name="Debut" xml:space="preserve"><value>Début</value></data>
+  <data name="FinIncluse" xml:space="preserve"><value>Fin incluse</value></data>
+  <data name="Taille" xml:space="preserve"><value>Taille</value></data>
+  <data name="Delai" xml:space="preserve"><value>Délai (ms)</value></data>
+  <data name="RechercheAide" xml:space="preserve"><value>Adresse, référence, valeur ou commentaire</value></data>
+  <data name="UniquementModifies" xml:space="preserve"><value>Uniquement modifiés</value></data>
+  <data name="UniquementNonZero" xml:space="preserve"><value>Valeurs ≠ 0</value></data>
+  <data name="ReinitialiserFiltres" xml:space="preserve"><value>Réinitialiser les filtres</value></data>
+  <data name="FiltreNumerique" xml:space="preserve"><value>Filtre numérique :</value></data>
+  <data name="Et" xml:space="preserve"><value>et</value></data>
+  <data name="ColonneNMoins1" xml:space="preserve"><value>Colonne N-1</value></data>
+  <data name="ColonneDelta" xml:space="preserve"><value>Colonne Delta</value></data>
+  <data name="ColonneVariation" xml:space="preserve"><value>Colonne Variation</value></data>
+  <data name="ColonneHex" xml:space="preserve"><value>Colonne HEX</value></data>
+  <data name="ColonneInt16" xml:space="preserve"><value>Colonne INT16</value></data>
+  <data name="TempsReponse" xml:space="preserve"><value>Temps de réponse</value></data>
+  <data name="Adresse" xml:space="preserve"><value>Adresse</value></data>
+  <data name="Reference" xml:space="preserve"><value>Référence</value></data>
+  <data name="Etat" xml:space="preserve"><value>État</value></data>
+  <data name="ValeurN" xml:space="preserve"><value>Valeur N</value></data>
+  <data name="ValeurNMoins1" xml:space="preserve"><value>Valeur N-1</value></data>
+  <data name="Delta" xml:space="preserve"><value>Delta</value></data>
+  <data name="Variation" xml:space="preserve"><value>Variation %</value></data>
+  <data name="Commentaire" xml:space="preserve"><value>Commentaire</value></data>
+  <data name="TempsMs" xml:space="preserve"><value>Temps (ms)</value></data>
+  <data name="ZonesContigues" xml:space="preserve"><value>Zones contiguës</value></data>
+  <data name="Valides" xml:space="preserve"><value>Valides :</value></data>
+  <data name="NonZero" xml:space="preserve"><value>Non-zéro :</value></data>
+  <data name="Invalides" xml:space="preserve"><value>Invalides :</value></data>
+  <data name="Erreurs" xml:space="preserve"><value>Erreurs :</value></data>
+  <data name="RegistreDepart" xml:space="preserve"><value>Registre de départ :</value></data>
+  <data name="AnalyseManuelle" xml:space="preserve"><value>Analyse déclenchée manuellement :</value></data>
+  <data name="Rechercher32" xml:space="preserve"><value>Rechercher valeurs 32 bits</value></data>
+  <data name="Rechercher64" xml:space="preserve"><value>Rechercher valeurs 64 bits</value></data>
+  <data name="RechercherReal" xml:space="preserve"><value>Rechercher REAL</value></data>
+  <data name="RechercherCompteurs" xml:space="preserve"><value>Rechercher compteurs</value></data>
+  <data name="Brut" xml:space="preserve"><value>Brut</value></data>
+  <data name="Binaire" xml:space="preserve"><value>Binaire</value></data>
+  <data name="BitsLsb" xml:space="preserve"><value>Bits — Bit 0 = LSB</value></data>
+  <data name="Ordre" xml:space="preserve"><value>Ordre</value></data>
+  <data name="Valeur" xml:space="preserve"><value>Valeur</value></data>
+  <data name="Detail" xml:space="preserve"><value>Détail</value></data>
+  <data name="ResultatsRecherche" xml:space="preserve"><value>Résultats de recherche</value></data>
+  <data name="AjouterAdresse" xml:space="preserve"><value>Ajouter l'adresse</value></data>
+  <data name="AjouterSelectionScanner" xml:space="preserve"><value>Ajouter la sélection du scanner</value></data>
+  <data name="Periode" xml:space="preserve"><value>Période :</value></data>
+  <data name="Retirer" xml:space="preserve"><value>Retirer</value></data>
+  <data name="AdressesSurveillees" xml:space="preserve"><value>Adresses surveillées</value></data>
+  <data name="ValeurPrecedente" xml:space="preserve"><value>Valeur précédente</value></data>
+  <data name="Horodatage" xml:space="preserve"><value>Horodatage</value></data>
+  <data name="HistoriqueAdresse" xml:space="preserve"><value>Historique de l'adresse sélectionnée</value></data>
+  <data name="EffacerHistorique" xml:space="preserve"><value>Effacer l'historique</value></data>
+  <data name="Effacer" xml:space="preserve"><value>Effacer</value></data>
+  <data name="PauseAffichage" xml:space="preserve"><value>Pause affichage</value></data>
+  <data name="Exporter" xml:space="preserve"><value>Exporter...</value></data>
+  <data name="AutoScroll" xml:space="preserve"><value>Défilement automatique</value></data>
+  <data name="Decimal" xml:space="preserve"><value>Décimal</value></data>
+  <data name="Hexadecimal" xml:space="preserve"><value>Hexadécimal</value></data>
+  <data name="Convertir" xml:space="preserve"><value>Convertir</value></data>
+  <data name="AssemblageWord" xml:space="preserve"><value>Assemblage de WORD</value></data>
+  <data name="Analyser" xml:space="preserve"><value>Analyser</value></data>
+  <data name="CalculerCrc" xml:space="preserve"><value>Calculer CRC</value></data>
+  <data name="AdresseReference" xml:space="preserve"><value>Adresse brute ⇄ référence Modbus</value></data>
+  <data name="AdresseVersReference" xml:space="preserve"><value>Adresse → référence</value></data>
+  <data name="ReferenceVersAdresse" xml:space="preserve"><value>Référence → adresse</value></data>
+  <data name="PortCom" xml:space="preserve"><value>Port COM</value></data>
+  <data name="DataBits" xml:space="preserve"><value>Bits de données</value></data>
+  <data name="Parite" xml:space="preserve"><value>Parité</value></data>
+  <data name="StopBits" xml:space="preserve"><value>Bits d'arrêt</value></data>
+  <data name="AppliquerChoix" xml:space="preserve"><value>Appliquer ce choix pour le reste du scan</value></data>
+  <data name="Non" xml:space="preserve"><value>Non</value></data>
+  <data name="OuiSubdiviser" xml:space="preserve"><value>Oui, subdiviser</value></data>
+  <data name="QuestionSubdivision" xml:space="preserve"><value>Cette plage contient probablement une adresse invalide. Voulez-vous subdiviser automatiquement cette trame afin de rechercher les adresses valides ?</value></data>
+  <data name="QuestionSubdivisionAvecPlage" xml:space="preserve"><value>La plage {0} à {1} contient probablement une adresse invalide. Voulez-vous subdiviser automatiquement cette trame afin de rechercher les adresses valides ?</value></data>
+  <data name="SubdivisionTrame" xml:space="preserve"><value>Subdivision de la trame</value></data>
+  <data name="FiltreTous" xml:space="preserve"><value>Tous</value></data>
+  <data name="FiltreValide" xml:space="preserve"><value>Valide</value></data>
+  <data name="FiltreZero" xml:space="preserve"><value>Zéro</value></data>
+  <data name="FiltreNonZero" xml:space="preserve"><value>Non-zéro</value></data>
+  <data name="FiltreModifie" xml:space="preserve"><value>Modifié</value></data>
+  <data name="FiltreInvalide" xml:space="preserve"><value>Invalide</value></data>
+  <data name="FiltreTimeout" xml:space="preserve"><value>Timeout</value></data>
+  <data name="FiltreErreur" xml:space="preserve"><value>Erreur</value></data>
+  <data name="Aucun" xml:space="preserve"><value>Aucun</value></data>
+  <data name="Entre" xml:space="preserve"><value>Entre</value></data>
+  <data name="ConnexionEnCours" xml:space="preserve"><value>Connexion en cours...</value></data>
+  <data name="ConnecteTcp" xml:space="preserve"><value>Connecté à {0}:{1} — Unit ID {2}</value></data>
+  <data name="ConnecteRtu" xml:space="preserve"><value>Connecté à {0} — Slave ID {1}</value></data>
+  <data name="Arrete" xml:space="preserve"><value>Arrêté</value></data>
+  <data name="MonitoringEnCours" xml:space="preserve"><value>Monitoring en cours</value></data>
+  <data name="MonitoringPause" xml:space="preserve"><value>Monitoring en pause</value></data>
+  <data name="ErreurMonitoring" xml:space="preserve"><value>Erreur monitoring</value></data>
+  <data name="ScanTermine" xml:space="preserve"><value>Scan terminé en {0}</value></data>
+  <data name="ScanArrete" xml:space="preserve"><value>Scan arrêté</value></data>
+  <data name="ProgressionScan" xml:space="preserve"><value>{0} — adresse {1} — {2}/{3}</value></data>
+  <data name="Erreur" xml:space="preserve"><value>Erreur</value></data>
+  <data name="TitreNouveauProjet" xml:space="preserve"><value>VibBus — Nouveau projet</value></data>
+  <data name="NouveauProjet" xml:space="preserve"><value>Nouveau projet</value></data>
+  <data name="ProjetOuvert" xml:space="preserve"><value>Projet ouvert — connexion manuelle requise</value></data>
+  <data name="ProjetEnregistre" xml:space="preserve"><value>Projet enregistré</value></data>
+  <data name="ExportCsvTermine" xml:space="preserve"><value>Export CSV terminé</value></data>
+  <data name="ExportExcelTermine" xml:space="preserve"><value>Export Excel terminé</value></data>
 </root>

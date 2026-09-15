@@ -1,3 +1,78 @@
-<UserControl x:Class="VibBus.App.Views.AnalyseView" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" xmlns:d="http://schemas.microsoft.com/expression/blend/2008" xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" mc:Ignorable="d" d:DesignHeight="560" d:DesignWidth="1000">
-    <Grid Margin="24"><Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions><TextBlock Style="{StaticResource TitreVue}" Text="{Binding Source={StaticResource Textes}, Path=TitreAnalyse}" /><Border Grid.Row="1" Style="{StaticResource Carte}"><StackPanel VerticalAlignment="Center"><TextBlock Text="16 bits  •  32 bits  •  64 bits  •  REAL  •  LREAL  •  Endianness" FontSize="17" HorizontalAlignment="Center" Foreground="{StaticResource Accent}" /><TextBlock Margin="0,12,0,0" Text="{Binding Source={StaticResource Textes}, Path=FonctionEnPreparation}" HorizontalAlignment="Center" Foreground="{StaticResource TexteSecondaire}" /></StackPanel></Border></Grid>
+<UserControl x:Class="VibBus.App.Views.AnalyseView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             mc:Ignorable="d" d:DesignHeight="620" d:DesignWidth="1150">
+    <Grid Margin="22">
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+        <TextBlock Style="{StaticResource TitreVue}" Text="{Binding Source={StaticResource Textes}, Path=TitreAnalyse}" />
+        <Border Grid.Row="1" Style="{StaticResource Carte}" Margin="0,0,0,14" Padding="12">
+            <DockPanel>
+                <TextBlock Text="{Binding Source={StaticResource Textes}, Path=[RegistreDepart]}" Margin="0,0,12,0" />
+                <ComboBox Width="260" ItemsSource="{Binding Registres}" SelectedItem="{Binding RegistreSelectionne}" DisplayMemberPath="Reference" />
+            </DockPanel>
+        </Border>
+
+        <Border Grid.Row="2" Style="{StaticResource Carte}" Padding="10" Margin="0,0,0,14">
+            <StackPanel Orientation="Horizontal">
+                <TextBlock Text="{Binding Source={StaticResource Textes}, Path=[AnalyseManuelle]}" Margin="0,0,12,0" />
+                <Button Content="{Binding Source={StaticResource Textes}, Path=[Rechercher32]}" Command="{Binding Rechercher32Commande}" />
+                <Button Content="{Binding Source={StaticResource Textes}, Path=[Rechercher64]}" Command="{Binding Rechercher64Commande}" />
+                <Button Content="{Binding Source={StaticResource Textes}, Path=[RechercherReal]}" Command="{Binding RechercherRealCommande}" />
+                <Button Content="{Binding Source={StaticResource Textes}, Path=[RechercherCompteurs]}" Command="{Binding RechercherCompteursCommande}" />
+            </StackPanel>
+        </Border>
+
+        <TabControl Grid.Row="3">
+            <TabItem Header="16 bits">
+                <Grid Margin="16">
+                    <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+                    <UniformGrid Columns="5">
+                        <StackPanel><Label Content="{Binding Source={StaticResource Textes}, Path=[Brut]}" /><TextBlock Text="{Binding Brut}" FontSize="20" /></StackPanel>
+                        <StackPanel><Label Content="HEX" /><TextBlock Text="{Binding Hexadecimal}" FontFamily="Consolas" FontSize="20" /></StackPanel>
+                        <StackPanel><Label Content="INT16" /><TextBlock Text="{Binding Int16}" FontSize="20" /></StackPanel>
+                        <StackPanel><Label Content="UINT16" /><TextBlock Text="{Binding UInt16}" FontSize="20" /></StackPanel>
+                        <StackPanel><Label Content="{Binding Source={StaticResource Textes}, Path=[Binaire]}" /><TextBlock Text="{Binding Binaire}" FontFamily="Consolas" FontSize="16" /></StackPanel>
+                    </UniformGrid>
+                    <TextBlock Grid.Row="1" Text="{Binding Source={StaticResource Textes}, Path=[BitsLsb]}" FontWeight="SemiBold" Margin="0,24,0,8" />
+                    <ItemsControl Grid.Row="2" ItemsSource="{Binding Bits}">
+                        <ItemsControl.ItemsPanel><ItemsPanelTemplate><UniformGrid Columns="8" /></ItemsPanelTemplate></ItemsControl.ItemsPanel>
+                        <ItemsControl.ItemTemplate><DataTemplate><Border Style="{StaticResource Carte}" Margin="4" Padding="8"><StackPanel HorizontalAlignment="Center"><TextBlock Text="{Binding Index, StringFormat=Bit {0}}" Foreground="{StaticResource TexteSecondaire}" /><TextBlock Text="{Binding Valeur}" FontSize="18" FontWeight="Bold" Foreground="{StaticResource Accent}" /></StackPanel></Border></DataTemplate></ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </Grid>
+            </TabItem>
+            <TabItem Header="32 bits — N + N+1">
+                <DataGrid Margin="16" ItemsSource="{Binding Analyses32}" AutoGenerateColumns="False" IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{Binding Source={StaticResource Textes}, Path=[Ordre]}" Binding="{Binding Ordre}" Width="180" />
+                        <DataGridTextColumn Header="INT32 / DINT" Binding="{Binding Int32}" Width="*" />
+                        <DataGridTextColumn Header="UINT32 / UDINT" Binding="{Binding UInt32}" Width="*" />
+                        <DataGridTextColumn Header="REAL (IEEE-754)" Binding="{Binding Real}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+            <TabItem Header="64 bits — N à N+3">
+                <DataGrid Margin="16" ItemsSource="{Binding Analyses64}" AutoGenerateColumns="False" IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{Binding Source={StaticResource Textes}, Path=[Ordre]}" Binding="{Binding Ordre}" Width="180" />
+                        <DataGridTextColumn Header="INT64 / LINT" Binding="{Binding Int64}" Width="*" />
+                        <DataGridTextColumn Header="UINT64 / ULINT" Binding="{Binding UInt64}" Width="*" />
+                        <DataGridTextColumn Header="LREAL (IEEE-754)" Binding="{Binding LReal}" Width="*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+            <TabItem Header="{Binding Source={StaticResource Textes}, Path=[ResultatsRecherche]}">
+                <DataGrid Margin="16" ItemsSource="{Binding Suggestions}" AutoGenerateColumns="False" IsReadOnly="True">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="{Binding Source={StaticResource Textes}, Path=[Adresse]}" Binding="{Binding Adresse}" Width="100" />
+                        <DataGridTextColumn Header="Type" Binding="{Binding Type}" Width="180" />
+                        <DataGridTextColumn Header="{Binding Source={StaticResource Textes}, Path=[Ordre]}" Binding="{Binding Ordre}" Width="180" />
+                        <DataGridTextColumn Header="{Binding Source={StaticResource Textes}, Path=[Valeur]}" Binding="{Binding Valeur}" Width="*" />
+                        <DataGridTextColumn Header="{Binding Source={StaticResource Textes}, Path=[Detail]}" Binding="{Binding Detail}" Width="2*" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </TabItem>
+        </TabControl>
+    </Grid>
 </UserControl>

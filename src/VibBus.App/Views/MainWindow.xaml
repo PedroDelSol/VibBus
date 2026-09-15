@@ -5,25 +5,48 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vues="clr-namespace:VibBus.App.Views"
         mc:Ignorable="d"
-        Title="VibBus"
-        Width="1280"
-        Height="780"
-        MinWidth="960"
-        MinHeight="640"
+        Title="{Binding TitreFenetre}"
+        Width="1360" Height="840" MinWidth="1060" MinHeight="680"
         WindowStartupLocation="CenterScreen">
+    <Window.InputBindings>
+        <KeyBinding Key="N" Modifiers="Control" Command="{Binding NouveauCommande}" />
+        <KeyBinding Key="O" Modifiers="Control" Command="{Binding OuvrirCommande}" />
+        <KeyBinding Key="S" Modifiers="Control" Command="{Binding EnregistrerCommande}" />
+        <KeyBinding Key="E" Modifiers="Control" Command="{Binding ExporterExcelCommande}" />
+        <KeyBinding Key="F5" Command="{Binding Scanner.DemarrerCommande}" />
+        <KeyBinding Key="Escape" Command="{Binding Scanner.StopCommande}" />
+    </Window.InputBindings>
     <Grid>
         <Grid.RowDefinitions>
-            <RowDefinition Height="72" />
+            <RowDefinition Height="32" />
+            <RowDefinition Height="68" />
             <RowDefinition Height="*" />
             <RowDefinition Height="30" />
         </Grid.RowDefinitions>
 
-        <Border Grid.Row="0" Background="{StaticResource FondPanneau}" BorderBrush="{StaticResource Bordure}" BorderThickness="0,0,0,1">
+        <Menu Grid.Row="0">
+            <MenuItem Header="{Binding Source={StaticResource Textes}, Path=[Fichier]}">
+                <MenuItem Header="{Binding Source={StaticResource Textes}, Path=[Nouveau]}" Command="{Binding NouveauCommande}" InputGestureText="Ctrl+N" />
+                <MenuItem Header="{Binding Source={StaticResource Textes}, Path=[Ouvrir]}" Command="{Binding OuvrirCommande}" InputGestureText="Ctrl+O" />
+                <MenuItem Header="{Binding Source={StaticResource Textes}, Path=[ProjetsRecents]}" ItemsSource="{Binding ProjetsRecents}" Click="ProjetRecent_Click" />
+                <Separator />
+                <MenuItem Header="{Binding Source={StaticResource Textes}, Path=[Enregistrer]}" Command="{Binding EnregistrerCommande}" InputGestureText="Ctrl+S" />
+                <MenuItem Header="{Binding Source={StaticResource Textes}, Path=[EnregistrerSous]}" Command="{Binding EnregistrerSousCommande}" />
+                <Separator />
+                <MenuItem Header="{Binding Source={StaticResource Textes}, Path=[ExporterCsv]}" Command="{Binding ExporterCsvCommande}" />
+                <MenuItem Header="{Binding Source={StaticResource Textes}, Path=[ExporterExcel]}" Command="{Binding ExporterExcelCommande}" InputGestureText="Ctrl+E" />
+                <Separator />
+                <MenuItem Header="{Binding Source={StaticResource Textes}, Path=[Quitter]}" Command="{Binding QuitterCommande}" />
+            </MenuItem>
+            <MenuItem Header="Langue / Language">
+                <MenuItem Header="Français" Command="{Binding ChangerFrancaisCommande}" />
+                <MenuItem Header="English" Command="{Binding ChangerAnglaisCommande}" />
+            </MenuItem>
+        </Menu>
+
+        <Border Grid.Row="1" Background="{StaticResource FondPanneau}" BorderBrush="{StaticResource Bordure}" BorderThickness="0,0,0,1">
             <Grid Margin="22,0">
-                <Grid.ColumnDefinitions>
-                    <ColumnDefinition Width="*" />
-                    <ColumnDefinition Width="Auto" />
-                </Grid.ColumnDefinitions>
+                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center">
                     <TextBlock Text="VibBus" FontSize="25" FontWeight="Bold" Foreground="{StaticResource Accent}" />
                     <TextBlock Text="{Binding Source={StaticResource Textes}, Path=Slogan}" Foreground="{StaticResource TexteSecondaire}" />
@@ -34,17 +57,17 @@
             </Grid>
         </Border>
 
-        <TabControl Grid.Row="1" Margin="16">
-            <TabItem Header="{Binding Source={StaticResource Textes}, Path=OngletConnexion}"><vues:ConnexionView /></TabItem>
-            <TabItem Header="{Binding Source={StaticResource Textes}, Path=OngletScanner}"><vues:ScannerView /></TabItem>
-            <TabItem Header="{Binding Source={StaticResource Textes}, Path=OngletAnalyse}"><vues:AnalyseView /></TabItem>
-            <TabItem Header="{Binding Source={StaticResource Textes}, Path=OngletMonitoring}"><vues:MonitoringView /></TabItem>
-            <TabItem Header="{Binding Source={StaticResource Textes}, Path=OngletConsole}"><vues:ConsoleView /></TabItem>
-            <TabItem Header="{Binding Source={StaticResource Textes}, Path=OngletCalculatrice}"><vues:CalculatriceView /></TabItem>
+        <TabControl x:Name="OngletsPrincipaux" Grid.Row="2" Margin="12">
+            <TabItem Header="{Binding Source={StaticResource Textes}, Path=OngletConnexion}"><vues:ConnexionView DataContext="{Binding Connexion}" /></TabItem>
+            <TabItem Header="{Binding Source={StaticResource Textes}, Path=OngletScanner}"><vues:ScannerView DataContext="{Binding Scanner}" /></TabItem>
+            <TabItem Header="{Binding Source={StaticResource Textes}, Path=OngletAnalyse}"><vues:AnalyseView DataContext="{Binding Analyse}" /></TabItem>
+            <TabItem Header="{Binding Source={StaticResource Textes}, Path=OngletMonitoring}"><vues:MonitoringView DataContext="{Binding Monitoring}" /></TabItem>
+            <TabItem Header="{Binding Source={StaticResource Textes}, Path=OngletConsole}"><vues:ConsoleView DataContext="{Binding Console}" /></TabItem>
+            <TabItem Header="{Binding Source={StaticResource Textes}, Path=OngletCalculatrice}"><vues:CalculatriceView DataContext="{Binding Calculatrice}" /></TabItem>
             <TabItem Header="{Binding Source={StaticResource Textes}, Path=OngletAPropos}"><vues:AProposView /></TabItem>
         </TabControl>
 
-        <Border Grid.Row="2" Background="{StaticResource FondPanneau}" BorderBrush="{StaticResource Bordure}" BorderThickness="0,1,0,0">
+        <Border Grid.Row="3" Background="{StaticResource FondPanneau}" BorderBrush="{StaticResource Bordure}" BorderThickness="0,1,0,0">
             <Grid Margin="16,0">
                 <TextBlock Text="{Binding StatutApplication}" Foreground="{StaticResource TexteSecondaire}" />
                 <TextBlock Text="{Binding Source={StaticResource Textes}, Path=LectureSeule}" HorizontalAlignment="Right" Foreground="{StaticResource Accent}" />
