@@ -17,7 +17,7 @@ namespace VibBus.Core.Scanner
     {
         private readonly object _verrouPause = new object();
         private TaskCompletionSource<bool> _signalReprise;
-        private CancellationTokenSource _annulationAttente;
+        private volatile CancellationTokenSource _annulationAttente;
         private volatile bool _pauseDemandee;
         private volatile bool _arretDemande;
         private volatile bool _arretPourErreur;
@@ -26,9 +26,15 @@ namespace VibBus.Core.Scanner
         private string _messageErreur = string.Empty;
         private EtatScanner _etat = EtatScanner.Arret;
 
+        public event EventHandler EtatModifie;
+
         public EtatScanner Etat => _etat;
 
         public bool EstEnCours => Volatile.Read(ref _executionActive) == 1;
+
+        public bool PauseDemandee => _pauseDemandee;
+
+        public bool ArretDemande => _arretDemande;
 
         public void MettreEnPause()
         {
@@ -39,19 +45,24 @@ namespace VibBus.Core.Scanner
                 _pauseDemandee = true;
                 _signalReprise = new TaskCompletionSource<bool>(TaskCreationOptions.RunContinuationsAsynchronously);
             }
+
+            SignalerEtatModifie();
         }
 
         public void Reprendre()
         {
             TaskCompletionSource<bool> signal;
+            bool etaitEnPause;
             lock (_verrouPause)
             {
+                etaitEnPause = _pauseDemandee || _signalReprise != null;
                 _pauseDemandee = false;
                 signal = _signalReprise;
                 _signalReprise = null;
             }
 
             signal?.TrySetResult(true);
+            if (etaitEnPause) SignalerEtatModifie();
         }
 
         public void DemanderArret()
@@ -60,6 +71,7 @@ namespace VibBus.Core.Scanner
             _arretDemande = true;
             Reprendre();
             _annulationAttente?.Cancel();
+            SignalerEtatModifie();
         }
 
         public async Task<ResultatScan> ExecuterAsync(
@@ -71,25 +83,27 @@ namespace VibBus.Core.Scanner
         {
             if (client == null) throw new ArgumentNullException(nameof(client));
             if (parametres == null) throw new ArgumentNullException(nameof(parametres));
+            parametres.Valider();
+            contexte = contexte ?? new ContexteExecutionScan();
+            var registres = InitialiserRegistres(parametres, contexte.RegistresPrecedents);
+            var compteurs = new CompteursScan(registres.Count);
+
             if (Interlocked.CompareExchange(ref _executionActive, 1, 0) != 0)
             {
                 throw new InvalidOperationException("Un scan est déjà en cours.");
             }
 
-            parametres.Valider();
-            contexte = contexte ?? new ContexteExecutionScan();
             _pauseDemandee = false;
             _arretDemande = false;
             _arretPourErreur = false;
             _choixSubdivisionGlobal = null;
             _messageErreur = string.Empty;
-            _annulationAttente = CancellationTokenSource.CreateLinkedTokenSource(jetonAnnulation);
             var chronometre = Stopwatch.StartNew();
-            var registres = InitialiserRegistres(parametres, contexte.RegistresPrecedents);
-            var compteurs = new CompteursScan(registres.Count);
+            SignalerEtatModifie();
 
             try
             {
+                _annulationAttente = CancellationTokenSource.CreateLinkedTokenSource(jetonAnnulation);
                 ChangerEtat(EtatScanner.Preparation, parametres.AdresseDebut, parametres, contexte, compteurs, chronometre);
                 if (!client.EstConnecte)
                 {
@@ -137,10 +151,11 @@ namespace VibBus.Core.Scanner
             finally
             {
                 chronometre.Stop();
-                _annulationAttente.Dispose();
+                _annulationAttente?.Dispose();
                 _annulationAttente = null;
                 Reprendre();
                 Interlocked.Exchange(ref _executionActive, 0);
+                SignalerEtatModifie();
             }
 
             var etatFinal = _arretPourErreur
@@ -325,6 +340,7 @@ namespace VibBus.Core.Scanner
 
             if (attente == null) return;
             _etat = EtatScanner.Pause;
+            SignalerEtatModifie();
             using (jetonAnnulation.Register(() => _signalReprise?.TrySetCanceled()))
             {
                 await attente.ConfigureAwait(false);
@@ -409,6 +425,7 @@ namespace VibBus.Core.Scanner
             Stopwatch chronometre)
         {
             _etat = etat;
+            SignalerEtatModifie();
             var restant = compteurs.NombreTotal - compteurs.NombreTraite;
             TimeSpan? estimation = null;
             if (compteurs.NombreTraite > 0 && restant > 0)
@@ -431,6 +448,18 @@ namespace VibBus.Core.Scanner
                 TempsEcoule = chronometre.Elapsed,
                 TempsRestantEstime = estimation
             });
+        }
+
+        private void SignalerEtatModifie()
+        {
+            try
+            {
+                EtatModifie?.Invoke(this, EventArgs.Empty);
+            }
+            catch
+            {
+                // Une vue ne doit jamais pouvoir interrompre le moteur de scan.
+            }
         }
 
         private static ushort DerniereAdresseTraitee(SortedDictionary<ushort, RegistreModbus> registres)

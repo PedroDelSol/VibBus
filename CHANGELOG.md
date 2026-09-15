@@ -25,6 +25,7 @@ Toutes les modifications notables de VibBus sont documentées ici. Le projet sui
 ### Corrigé
 
 - rendu sombre et contraste renforcé des listes déroulantes, indépendamment du thème Windows.
+- activation immédiate de Pause et Stop pendant un scan, avec Reprendre disponible uniquement lorsque la pause est demandée.
 
 ### Validation restante
 

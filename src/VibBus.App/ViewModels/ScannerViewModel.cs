@@ -106,10 +106,11 @@ namespace VibBus.App.ViewModels
             ResultatsVue = CollectionViewSource.GetDefaultView(_session.Resultats);
             ResultatsVue.Filter = FiltrerRegistre;
             DemarrerCommande = new CommandeAsynchrone(DemarrerAsync, () => _session.EstConnecte && !_session.OperationActive);
-            PauseCommande = new CommandeDelegate(_scanner.MettreEnPause, () => _scanner.EstEnCours && _scanner.Etat != EtatScanner.Pause);
-            ReprendreCommande = new CommandeDelegate(_scanner.Reprendre, () => _scanner.EstEnCours);
-            StopCommande = new CommandeDelegate(_scanner.DemanderArret, () => _scanner.EstEnCours);
+            PauseCommande = new CommandeDelegate(_scanner.MettreEnPause, () => _scanner.EstEnCours && !_scanner.PauseDemandee && !_scanner.ArretDemande);
+            ReprendreCommande = new CommandeDelegate(_scanner.Reprendre, () => _scanner.EstEnCours && _scanner.PauseDemandee && !_scanner.ArretDemande);
+            StopCommande = new CommandeDelegate(_scanner.DemanderArret, () => _scanner.EstEnCours && !_scanner.ArretDemande);
             ReinitialiserFiltresCommande = new CommandeDelegate(ReinitialiserFiltres);
+            _scanner.EtatModifie += Scanner_EtatModifie;
             _session.EtatConnexionModifie += (_, __) => ActualiserCommandes();
             _session.PropertyChanged += (_, __) => ActualiserCommandes();
             RessourcesTextes.CultureModifiee += (_, __) => ActualiserLibellesFiltres();
@@ -299,6 +300,9 @@ namespace VibBus.App.ViewModels
         {
             IReadOnlyDictionary<ushort, RegistreModbus> precedents = null;
             var signature = ConstruireSignature();
+            var parametresExecution = CopierParametresScan(_session.ParametresScan);
+            var client = _session.Client;
+            var identifiantUnite = _session.IdentifiantUnite;
             if (string.Equals(signature, _signatureDernierScan, StringComparison.Ordinal))
             {
                 precedents = _session.ObtenirResultatsParAdresse();
@@ -320,12 +324,12 @@ namespace VibBus.App.ViewModels
                     DemanderSubdivisionAsync = DemanderSubdivisionAsync
                 };
 
-                var resultat = await _scanner.ExecuterAsync(
-                    _session.Client,
-                    _session.IdentifiantUnite,
-                    _session.ParametresScan,
-                    contexte,
-                    CancellationToken.None);
+                var resultat = await Task.Run(() => _scanner.ExecuterAsync(
+                        client,
+                        identifiantUnite,
+                        parametresExecution,
+                        contexte,
+                        CancellationToken.None));
 
                 _session.RemplacerResultats(resultat.Registres);
                 foreach (var zone in DetecteurZonesContigues.Detecter(resultat.Registres)) Zones.Add(zone);
@@ -559,6 +563,20 @@ namespace VibBus.App.ViewModels
                 : OrdreOctets.Normal.ToString();
         }
 
+        private static ParametresScan CopierParametresScan(ParametresScan source)
+        {
+            return new ParametresScan
+            {
+                CodeFonction = source.CodeFonction,
+                AdresseDebut = source.AdresseDebut,
+                AdresseFin = source.AdresseFin,
+                TailleTrame = source.TailleTrame,
+                TimeoutMillisecondes = source.TimeoutMillisecondes,
+                NombreRetries = source.NombreRetries,
+                DelaiInterTrameMillisecondes = source.DelaiInterTrameMillisecondes
+            };
+        }
+
         private static string NormaliserFiltreEtat(string valeur)
         {
             switch (valeur)
@@ -581,6 +599,18 @@ namespace VibBus.App.ViewModels
             PauseCommande.Actualiser();
             ReprendreCommande.Actualiser();
             StopCommande.Actualiser();
+        }
+
+        private void Scanner_EtatModifie(object sender, EventArgs e)
+        {
+            var dispatcher = Application.Current?.Dispatcher;
+            if (dispatcher == null || dispatcher.CheckAccess())
+            {
+                ActualiserCommandes();
+                return;
+            }
+
+            dispatcher.BeginInvoke(new Action(ActualiserCommandes));
         }
     }
 }

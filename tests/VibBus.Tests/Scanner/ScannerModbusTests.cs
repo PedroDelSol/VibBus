@@ -97,18 +97,25 @@ namespace VibBus.Tests.Scanner
                 return new[] { adresse };
             });
             var scanner = new ScannerModbus();
+            var notifications = 0;
+            scanner.EtatModifie += (_, __) => notifications++;
             var execution = scanner.ExecuterAsync(client, 1, Parametres(0, 2, 1));
 
             await premiereCommencee.Task;
+            Assert.IsTrue(scanner.EstEnCours);
             scanner.MettreEnPause();
+            Assert.IsTrue(scanner.PauseDemandee);
             libererPremiere.TrySetResult(true);
             await Task.Delay(80);
             Assert.AreEqual(1, nombreAppels);
 
             scanner.Reprendre();
+            Assert.IsFalse(scanner.PauseDemandee);
             var resultat = await execution;
             Assert.AreEqual(3, nombreAppels);
             Assert.AreEqual(EtatScanner.Termine, resultat.EtatFinal);
+            Assert.IsFalse(scanner.EstEnCours);
+            Assert.IsTrue(notifications >= 4);
         }
 
         [TestMethod]
@@ -129,6 +136,7 @@ namespace VibBus.Tests.Scanner
 
             await premiereCommencee.Task;
             scanner.DemanderArret();
+            Assert.IsTrue(scanner.ArretDemande);
             libererPremiere.TrySetResult(true);
             var resultat = await execution;
 
