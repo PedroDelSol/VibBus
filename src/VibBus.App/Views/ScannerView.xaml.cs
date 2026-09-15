@@ -95,6 +95,7 @@ namespace VibBus.App.Views
                 MenuVariation.IsChecked = ColonneVariation.Visibility == Visibility.Visible;
                 MenuHex.IsChecked = ColonneHex.Visibility == Visibility.Visible;
                 MenuInt16.IsChecked = ColonneInt16.Visibility == Visibility.Visible;
+                MenuValeurAffichee.IsChecked = ColonneValeurAffichee.Visibility == Visibility.Visible;
                 MenuTemps.IsChecked = ColonneTemps.Visibility == Visibility.Visible;
             }
             finally
@@ -123,6 +124,7 @@ namespace VibBus.App.Views
             yield return Paire("Reference", ColonneReference);
             yield return Paire("Etat", ColonneEtat);
             yield return Paire("ValeurN", ColonneValeurN);
+            yield return Paire("ValeurAffichee", ColonneValeurAffichee);
             yield return Paire("NMoins1", ColonneNMoins1);
             yield return Paire("Delta", ColonneDelta);
             yield return Paire("Variation", ColonneVariation);

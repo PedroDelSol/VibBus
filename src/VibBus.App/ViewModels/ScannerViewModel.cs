@@ -9,6 +9,7 @@ using System.Windows;
 using System.Windows.Data;
 using VibBus.App.Localisation;
 using VibBus.App.Services;
+using VibBus.Core.Fonctions;
 using VibBus.Core.Scanner;
 using VibBus.Core.Types;
 
@@ -35,6 +36,8 @@ namespace VibBus.App.ViewModels
         private string _operateurFiltreNumerique = "Aucun";
         private long _valeurFiltre1;
         private long _valeurFiltre2;
+        private string _formatAffichageValeur = nameof(FormatValeurRegistre.UInt16);
+        private string _ordreAffichageOctets = nameof(OrdreOctets.Normal);
         private List<string> _colonnesVisibles = new List<string>();
         private List<string> _ordreColonnes = new List<string>();
 
@@ -79,6 +82,26 @@ namespace VibBus.App.ViewModels
                 new OptionFiltre("<=", "<="),
                 new OptionFiltre("Entre", "Entre")
             });
+            FormatsAffichage = new ObservableCollection<OptionFiltre>(new[]
+            {
+                new OptionFiltre(nameof(FormatValeurRegistre.UInt16), "FormatUInt16"),
+                new OptionFiltre(nameof(FormatValeurRegistre.Int16), "FormatInt16"),
+                new OptionFiltre(nameof(FormatValeurRegistre.UInt32), "FormatUInt32"),
+                new OptionFiltre(nameof(FormatValeurRegistre.Int32), "FormatInt32"),
+                new OptionFiltre(nameof(FormatValeurRegistre.Real), "FormatReal"),
+                new OptionFiltre(nameof(FormatValeurRegistre.UInt64), "FormatUInt64"),
+                new OptionFiltre(nameof(FormatValeurRegistre.Int64), "FormatInt64"),
+                new OptionFiltre(nameof(FormatValeurRegistre.LReal), "FormatLReal"),
+                new OptionFiltre(nameof(FormatValeurRegistre.Hexadecimal), "FormatHexadecimal"),
+                new OptionFiltre(nameof(FormatValeurRegistre.Binaire), "FormatBinaire")
+            });
+            OrdresAffichage = new ObservableCollection<OptionFiltre>(new[]
+            {
+                new OptionFiltre(nameof(OrdreOctets.Normal), "OrdreNormal"),
+                new OptionFiltre(nameof(OrdreOctets.ByteSwap), "OrdreByteSwap"),
+                new OptionFiltre(nameof(OrdreOctets.WordSwap), "OrdreWordSwap"),
+                new OptionFiltre(nameof(OrdreOctets.ByteEtWordSwap), "OrdreByteEtWordSwap")
+            });
             Zones = new ObservableCollection<ZoneContigue>();
             ResultatsVue = CollectionViewSource.GetDefaultView(_session.Resultats);
             ResultatsVue.Filter = FiltrerRegistre;
@@ -96,6 +119,8 @@ namespace VibBus.App.ViewModels
         public ObservableCollection<OptionFiltre> EtatsFiltres { get; }
         public ObservableCollection<OptionFiltre> ChampsFiltresNumeriques { get; }
         public ObservableCollection<OptionFiltre> OperateursFiltresNumeriques { get; }
+        public ObservableCollection<OptionFiltre> FormatsAffichage { get; }
+        public ObservableCollection<OptionFiltre> OrdresAffichage { get; }
         public ObservableCollection<ZoneContigue> Zones { get; }
         public ICollectionView ResultatsVue { get; }
         public CommandeAsynchrone DemarrerCommande { get; }
@@ -171,6 +196,30 @@ namespace VibBus.App.ViewModels
             set { if (Definir(ref _valeurFiltre2, value)) ResultatsVue.Refresh(); }
         }
 
+        public string FormatAffichageValeur
+        {
+            get => _formatAffichageValeur;
+            set
+            {
+                if (Definir(ref _formatAffichageValeur, NormaliserFormatAffichage(value)))
+                {
+                    ActualiserValeursAffichees();
+                }
+            }
+        }
+
+        public string OrdreAffichageOctets
+        {
+            get => _ordreAffichageOctets;
+            set
+            {
+                if (Definir(ref _ordreAffichageOctets, NormaliserOrdreAffichage(value)))
+                {
+                    ActualiserValeursAffichees();
+                }
+            }
+        }
+
         public string Statut { get => _statut; private set => Definir(ref _statut, value); }
         public double Progression { get => _progression; private set => Definir(ref _progression, value); }
         public int NombreValides { get => _nombreValides; private set => Definir(ref _nombreValides, value); }
@@ -186,7 +235,7 @@ namespace VibBus.App.ViewModels
         public void ActualiserDepuisSession()
         {
             NotifierTout();
-            ResultatsVue.Refresh();
+            ActualiserValeursAffichees();
         }
 
         public void InitialiserReferenceDepuisSession()
@@ -206,6 +255,9 @@ namespace VibBus.App.ViewModels
                 OperateurFiltreNumerique = OperateurFiltreNumerique,
                 ValeurFiltre1 = ValeurFiltre1,
                 ValeurFiltre2 = ValeurFiltre2,
+                FormatAffichageValeur = FormatAffichageValeur,
+                OrdreAffichageOctets = OrdreAffichageOctets,
+                AfficherValeurInterpretee = _colonnesVisibles.Count == 0 || _colonnesVisibles.Contains("ValeurAffichee"),
                 ColonnesVisibles = _colonnesVisibles.ToList(),
                 OrdreColonnes = _ordreColonnes.ToList()
             };
@@ -222,8 +274,17 @@ namespace VibBus.App.ViewModels
             OperateurFiltreNumerique = configuration.OperateurFiltreNumerique ?? "Aucun";
             ValeurFiltre1 = configuration.ValeurFiltre1;
             ValeurFiltre2 = configuration.ValeurFiltre2;
+            FormatAffichageValeur = configuration.FormatAffichageValeur;
+            OrdreAffichageOctets = configuration.OrdreAffichageOctets;
             _colonnesVisibles = configuration.ColonnesVisibles?.Distinct().ToList() ?? new List<string>();
+            if (!configuration.AfficherValeurInterpretee.HasValue &&
+                _colonnesVisibles.Count > 0 &&
+                !_colonnesVisibles.Contains("ValeurAffichee"))
+            {
+                _colonnesVisibles.Add("ValeurAffichee");
+            }
             _ordreColonnes = configuration.OrdreColonnes?.Distinct().ToList() ?? new List<string>();
+            if (!_ordreColonnes.Contains("ValeurAffichee")) _ordreColonnes.Add("ValeurAffichee");
             NotifierChangement(nameof(ColonnesVisibles));
             NotifierChangement(nameof(OrdreColonnes));
         }
@@ -268,7 +329,7 @@ namespace VibBus.App.ViewModels
 
                 _session.RemplacerResultats(resultat.Registres);
                 foreach (var zone in DetecteurZonesContigues.Detecter(resultat.Registres)) Zones.Add(zone);
-                ResultatsVue.Refresh();
+                ActualiserValeursAffichees();
                 _signatureDernierScan = signature;
                 Statut = resultat.EtatFinal == EtatScanner.Termine
                     ? string.Format(RessourcesTextes.Obtenir("ScanTermine"), resultat.Duree.ToString(@"hh\:mm\:ss"))
@@ -316,6 +377,7 @@ namespace VibBus.App.ViewModels
         {
             var existant = _session.Resultats.FirstOrDefault(item => item.Adresse == registre.Adresse);
             if (existant == null) _session.Resultats.Add(registre);
+            ActualiserValeursAfficheesAutour(registre.Adresse);
             ResultatsVue.Refresh();
         }
 
@@ -343,6 +405,7 @@ namespace VibBus.App.ViewModels
             return registre.Adresse.ToString().IndexOf(recherche, StringComparison.OrdinalIgnoreCase) >= 0 ||
                    (registre.Reference ?? string.Empty).IndexOf(recherche, StringComparison.OrdinalIgnoreCase) >= 0 ||
                    (registre.ValeurActuelle?.ToString() ?? string.Empty).IndexOf(recherche, StringComparison.OrdinalIgnoreCase) >= 0 ||
+                   (registre.ValeurAffichee ?? string.Empty).IndexOf(recherche, StringComparison.OrdinalIgnoreCase) >= 0 ||
                    (registre.Commentaire ?? string.Empty).IndexOf(recherche, StringComparison.OrdinalIgnoreCase) >= 0;
         }
 
@@ -403,10 +466,97 @@ namespace VibBus.App.ViewModels
 
         private void ActualiserLibellesFiltres()
         {
-            foreach (var option in EtatsFiltres.Concat(ChampsFiltresNumeriques).Concat(OperateursFiltresNumeriques))
+            foreach (var option in EtatsFiltres
+                .Concat(ChampsFiltresNumeriques)
+                .Concat(OperateursFiltresNumeriques)
+                .Concat(FormatsAffichage)
+                .Concat(OrdresAffichage))
             {
                 option.ActualiserLangue();
             }
+
+            ActualiserValeursAffichees();
+        }
+
+        private void ActualiserValeursAffichees()
+        {
+            var registres = _session.Resultats.ToDictionary(item => item.Adresse);
+            foreach (var registre in _session.Resultats)
+            {
+                registre.ValeurAffichee = FormaterValeur(registre.Adresse, registres);
+            }
+
+            ResultatsVue.Refresh();
+        }
+
+        private void ActualiserValeursAfficheesAutour(ushort adresseRecue)
+        {
+            var format = ObtenirFormatAffichage();
+            var nombreMots = FormateurValeurRegistre.ObtenirNombreMots(format);
+            var registres = _session.Resultats.ToDictionary(item => item.Adresse);
+            var premiereAdresse = Math.Max(0, adresseRecue - nombreMots + 1);
+            for (var adresse = premiereAdresse; adresse <= adresseRecue; adresse++)
+            {
+                if (registres.TryGetValue((ushort)adresse, out var registre))
+                {
+                    registre.ValeurAffichee = FormaterValeur((ushort)adresse, registres);
+                }
+            }
+        }
+
+        private string FormaterValeur(ushort adresse, IReadOnlyDictionary<ushort, RegistreModbus> registres)
+        {
+            var format = ObtenirFormatAffichage();
+            var nombreMots = FormateurValeurRegistre.ObtenirNombreMots(format);
+            var mots = new ushort[nombreMots];
+            for (var index = 0; index < nombreMots; index++)
+            {
+                var adresseMot = (long)adresse + index;
+                if (adresseMot > ushort.MaxValue ||
+                    !registres.TryGetValue((ushort)adresseMot, out var registre) ||
+                    !registre.ValeurActuelle.HasValue ||
+                    !EstLectureValide(registre.EtatLecture))
+                {
+                    return string.Empty;
+                }
+
+                mots[index] = registre.ValeurActuelle.Value;
+            }
+
+            return FormateurValeurRegistre.Formater(format, ObtenirOrdreAffichage(), mots);
+        }
+
+        private FormatValeurRegistre ObtenirFormatAffichage()
+        {
+            return Enum.TryParse(FormatAffichageValeur, true, out FormatValeurRegistre format)
+                ? format
+                : FormatValeurRegistre.UInt16;
+        }
+
+        private OrdreOctets ObtenirOrdreAffichage()
+        {
+            return Enum.TryParse(OrdreAffichageOctets, true, out OrdreOctets ordre)
+                ? ordre
+                : OrdreOctets.Normal;
+        }
+
+        private static bool EstLectureValide(EtatLecture etat)
+        {
+            return etat == EtatLecture.ValideZero || etat == EtatLecture.ValideNonZero;
+        }
+
+        private static string NormaliserFormatAffichage(string valeur)
+        {
+            return Enum.TryParse(valeur, true, out FormatValeurRegistre format)
+                ? format.ToString()
+                : FormatValeurRegistre.UInt16.ToString();
+        }
+
+        private static string NormaliserOrdreAffichage(string valeur)
+        {
+            return Enum.TryParse(valeur, true, out OrdreOctets ordre)
+                ? ordre.ToString()
+                : OrdreOctets.Normal.ToString();
         }
 
         private static string NormaliserFiltreEtat(string valeur)

@@ -27,6 +27,7 @@ acquisitions et interpréter les données sans jamais modifier l'équipement.
 - détection et navigation par zones contiguës ;
 - filtres d'état, numériques, texte, valeurs non nulles et valeurs modifiées ;
 - comparaison N / N-1, delta et variation ;
+- format final sélectionnable directement dans le Scanner, avec permutations d'octets et de mots ;
 - analyse INT/UINT 16, 32 et 64 bits, REAL/LREAL, bits et quatre ordres d'octets ;
 - recherches manuelles de valeurs 32/64 bits, REAL et compteurs possibles ;
 - monitoring séquentiel avec historique borné ;
@@ -89,7 +90,19 @@ est restaurée avec le projet `.vibbus`.
 
 ## Ordre des octets
 
-Pour les valeurs sur plusieurs registres, l'analyseur présente :
+Dans le Scanner, la zone **Format final** permet d'afficher directement :
+
+- UINT/INT 16 bits ;
+- UDINT/DINT/REAL 32 bits ;
+- ULINT/LINT/LREAL 64 bits ;
+- HEX et binaire 16 bits.
+
+Chaque ligne prend son adresse comme premier mot N. Les formats 32 bits assemblent
+N et N+1 ; les formats 64 bits assemblent N à N+3. La valeur reste vide lorsqu'un
+mot nécessaire est absent ou invalide. Le format et l'ordre sélectionnés sont
+conservés dans le projet `.vibbus`.
+
+Le Scanner et l'analyseur proposent :
 
 - Normal ;
 - Byte Swap ;
@@ -98,6 +111,7 @@ Pour les valeurs sur plusieurs registres, l'analyseur présente :
 
 La bonne interprétation dépend de la convention du constructeur. VibBus affiche
 les possibilités sans prétendre identifier automatiquement la donnée métier.
+Sur 16 bits, Word Swap n'a pas d'effet ; Byte Swap inverse les deux octets du WORD.
 
 ## Fichiers et stockage local
 

@@ -44,6 +44,21 @@
                     <TextBox Width="110" Text="{Binding ValeurFiltre1, UpdateSourceTrigger=PropertyChanged}" />
                     <TextBlock Text="{Binding Source={StaticResource Textes}, Path=[Et]}" Margin="8,0" />
                     <TextBox Width="110" Text="{Binding ValeurFiltre2, UpdateSourceTrigger=PropertyChanged}" />
+                    <Border Width="1" Margin="16,0" Background="{StaticResource Bordure}" />
+                    <TextBlock Text="{Binding Source={StaticResource Textes}, Path=[FormatFinal]}" Margin="0,0,8,0" />
+                    <ComboBox Width="185"
+                              ItemsSource="{Binding FormatsAffichage}"
+                              DisplayMemberPath="Libelle"
+                              SelectedValuePath="Code"
+                              SelectedValue="{Binding FormatAffichageValeur}"
+                              ToolTip="{Binding Source={StaticResource Textes}, Path=[AideFormatFinal]}" />
+                    <TextBlock Text="{Binding Source={StaticResource Textes}, Path=[Ordre]}" Margin="14,0,8,0" />
+                    <ComboBox Width="190"
+                              ItemsSource="{Binding OrdresAffichage}"
+                              DisplayMemberPath="Libelle"
+                              SelectedValuePath="Code"
+                              SelectedValue="{Binding OrdreAffichageOctets}"
+                              ToolTip="{Binding Source={StaticResource Textes}, Path=[AideOrdreOctets]}" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -64,6 +79,7 @@
                         <MenuItem x:Name="MenuVariation" Header="{Binding Source={StaticResource Textes}, Path=[ColonneVariation]}" IsCheckable="True" IsChecked="True" Tag="Variation" Checked="Colonne_Changee" Unchecked="Colonne_Changee" />
                         <MenuItem x:Name="MenuHex" Header="{Binding Source={StaticResource Textes}, Path=[ColonneHex]}" IsCheckable="True" IsChecked="True" Tag="Hex" Checked="Colonne_Changee" Unchecked="Colonne_Changee" />
                         <MenuItem x:Name="MenuInt16" Header="{Binding Source={StaticResource Textes}, Path=[ColonneInt16]}" IsCheckable="True" IsChecked="True" Tag="Int16" Checked="Colonne_Changee" Unchecked="Colonne_Changee" />
+                        <MenuItem x:Name="MenuValeurAffichee" Header="{Binding Source={StaticResource Textes}, Path=[ColonneValeurInterpretee]}" IsCheckable="True" IsChecked="True" Tag="ValeurAffichee" Checked="Colonne_Changee" Unchecked="Colonne_Changee" />
                         <MenuItem x:Name="MenuTemps" Header="{Binding Source={StaticResource Textes}, Path=[TempsReponse]}" IsCheckable="True" IsChecked="True" Tag="Temps" Checked="Colonne_Changee" Unchecked="Colonne_Changee" />
                     </ContextMenu>
                 </DataGrid.ContextMenu>
@@ -85,6 +101,7 @@
                     <DataGridTextColumn x:Name="ColonneReference" Header="{Binding Source={StaticResource Textes}, Path=[Reference]}" Binding="{Binding Reference}" IsReadOnly="True" />
                     <DataGridTextColumn x:Name="ColonneEtat" Header="{Binding Source={StaticResource Textes}, Path=[Etat]}" Binding="{Binding EtatLecture}" IsReadOnly="True" Width="145" />
                     <DataGridTextColumn x:Name="ColonneValeurN" Header="{Binding Source={StaticResource Textes}, Path=[ValeurN]}" Binding="{Binding ValeurActuelle}" IsReadOnly="True" />
+                    <DataGridTextColumn x:Name="ColonneValeurAffichee" Header="{Binding Source={StaticResource Textes}, Path=[ValeurInterpretee]}" Binding="{Binding ValeurAffichee}" IsReadOnly="True" Width="150" />
                     <DataGridTextColumn x:Name="ColonneNMoins1" Header="{Binding Source={StaticResource Textes}, Path=[ValeurNMoins1]}" Binding="{Binding ValeurPrecedente}" IsReadOnly="True" />
                     <DataGridTextColumn x:Name="ColonneDelta" Header="{Binding Source={StaticResource Textes}, Path=[Delta]}" Binding="{Binding Delta}" IsReadOnly="True" />
                     <DataGridTextColumn x:Name="ColonneVariation" Header="{Binding Source={StaticResource Textes}, Path=[Variation]}" Binding="{Binding VariationPourcentage, StringFormat=0.####}" IsReadOnly="True" />

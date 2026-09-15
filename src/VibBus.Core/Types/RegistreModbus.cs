@@ -1,4 +1,5 @@
 using System;
+using Newtonsoft.Json;
 
 namespace VibBus.Core.Types
 {
@@ -35,6 +36,13 @@ namespace VibBus.Core.Types
         public string Hexadecimal => ValeurActuelle.HasValue ? ValeurActuelle.Value.ToString("X4") : string.Empty;
 
         public short? Int16 => ValeurActuelle.HasValue ? unchecked((short)ValeurActuelle.Value) : (short?)null;
+
+        /// <summary>
+        /// Valeur calculée pour la présentation du Scanner. Elle est reconstruite
+        /// à partir des données brutes et n'est donc pas stockée dans le projet.
+        /// </summary>
+        [JsonIgnore]
+        public string ValeurAffichee { get; set; } = string.Empty;
 
         public bool EstModifie => ValeurActuelle.HasValue && ValeurPrecedente.HasValue && ValeurActuelle.Value != ValeurPrecedente.Value;
     }

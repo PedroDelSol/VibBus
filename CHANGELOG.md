@@ -12,6 +12,7 @@ Toutes les modifications notables de VibBus sont documentées ici. Le projet sui
 - scanner séquentiel avec timeout, retries, délai, pause, reprise et arrêt ;
 - subdivision confirmée des blocs en erreur `Illegal Data Address` ;
 - grille filtrable, zones contiguës et comparaison N / N-1 ;
+- sélection dans le Scanner du format final UINT/INT, DINT/UDINT, REAL, LINT/ULINT, LREAL, HEX ou binaire, avec les quatre ordres d'octets ;
 - analyse numérique 16/32/64 bits, IEEE-754, swaps et bits ;
 - monitoring séquentiel et historique borné ;
 - console TX/RX, calculatrice Modbus et CRC16 ;

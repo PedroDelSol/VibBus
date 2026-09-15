@@ -154,4 +154,23 @@
   <data name="ProjetEnregistre" xml:space="preserve"><value>Projet enregistré</value></data>
   <data name="ExportCsvTermine" xml:space="preserve"><value>Export CSV terminé</value></data>
   <data name="ExportExcelTermine" xml:space="preserve"><value>Export Excel terminé</value></data>
+  <data name="FormatFinal" xml:space="preserve"><value>Format final</value></data>
+  <data name="ValeurInterpretee" xml:space="preserve"><value>Valeur interprétée</value></data>
+  <data name="ColonneValeurInterpretee" xml:space="preserve"><value>Colonne valeur interprétée</value></data>
+  <data name="AideFormatFinal" xml:space="preserve"><value>Chaque ligne utilise son adresse comme N. Les formats 32 bits utilisent N et N+1 ; les formats 64 bits utilisent N à N+3.</value></data>
+  <data name="AideOrdreOctets" xml:space="preserve"><value>Normal, Byte Swap, Word Swap ou combinaison des deux. Word Swap n'a pas d'effet sur une valeur 16 bits.</value></data>
+  <data name="FormatUInt16" xml:space="preserve"><value>UINT / UINT16</value></data>
+  <data name="FormatInt16" xml:space="preserve"><value>INT / INT16</value></data>
+  <data name="FormatUInt32" xml:space="preserve"><value>UDINT / UINT32</value></data>
+  <data name="FormatInt32" xml:space="preserve"><value>DINT / INT32</value></data>
+  <data name="FormatReal" xml:space="preserve"><value>REAL / Float32</value></data>
+  <data name="FormatUInt64" xml:space="preserve"><value>ULINT / UINT64</value></data>
+  <data name="FormatInt64" xml:space="preserve"><value>LINT / INT64</value></data>
+  <data name="FormatLReal" xml:space="preserve"><value>LREAL / Float64</value></data>
+  <data name="FormatHexadecimal" xml:space="preserve"><value>HEX / WORD</value></data>
+  <data name="FormatBinaire" xml:space="preserve"><value>BIN / 16 bits</value></data>
+  <data name="OrdreNormal" xml:space="preserve"><value>Normal</value></data>
+  <data name="OrdreByteSwap" xml:space="preserve"><value>Byte Swap</value></data>
+  <data name="OrdreWordSwap" xml:space="preserve"><value>Word Swap</value></data>
+  <data name="OrdreByteEtWordSwap" xml:space="preserve"><value>Byte + Word Swap</value></data>
 </root>
