@@ -6,6 +6,7 @@
         xmlns:vues="clr-namespace:VibBus.App.Views"
         mc:Ignorable="d"
         Title="{Binding TitreFenetre}"
+        Icon="/VibBus;component/Resources/IconeVibBus.ico"
         Width="1360" Height="840" MinWidth="1060" MinHeight="680"
         WindowStartupLocation="CenterScreen">
     <Window.InputBindings>
@@ -48,7 +49,9 @@
             <Grid Margin="22,0">
                 <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                 <StackPanel VerticalAlignment="Center">
-                    <TextBlock Text="VibBus" FontSize="25" FontWeight="Bold" Foreground="{StaticResource Accent}" />
+                    <Image Source="/VibBus;component/Resources/LogoVibBusEntete.png"
+                           Height="43" HorizontalAlignment="Left" Stretch="Uniform"
+                           RenderOptions.BitmapScalingMode="NearestNeighbor" />
                     <TextBlock Text="{Binding Source={StaticResource Textes}, Path=Slogan}" Foreground="{StaticResource TexteSecondaire}" />
                 </StackPanel>
                 <Border Grid.Column="1" BorderBrush="{StaticResource Accent}" BorderThickness="1" CornerRadius="3" Padding="10,5" VerticalAlignment="Center">

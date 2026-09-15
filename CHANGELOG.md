@@ -19,6 +19,7 @@ Toutes les modifications notables de VibBus sont documentées ici. Le projet sui
 - projets `.vibbus`, récents, CSV et XLSX ;
 - thème sombre et ressources françaises/anglaises ;
 - logo 8-bits, avatar local et écran À propos ;
+- logo de marque dans l'en-tête et icône native multirésolution pour l'exécutable Windows ;
 - tests unitaires et génération d'une archive portable avec checksum.
 
 ### Corrigé
