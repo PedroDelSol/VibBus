@@ -8,6 +8,9 @@
     <Color x:Key="CouleurTexteSecondaire">#AAB4C0</Color>
     <Color x:Key="CouleurAccent">#35C48D</Color>
     <Color x:Key="CouleurAvertissement">#F0B64C</Color>
+    <Color x:Key="CouleurFondListe">#F4F7F9</Color>
+    <Color x:Key="CouleurTexteListe">#171A1F</Color>
+    <Color x:Key="CouleurSurvolListe">#BDEEDC</Color>
 
     <SolidColorBrush x:Key="FondFenetre" Color="{StaticResource CouleurFondFenetre}" />
     <SolidColorBrush x:Key="FondPanneau" Color="{StaticResource CouleurFondPanneau}" />
@@ -17,6 +20,9 @@
     <SolidColorBrush x:Key="TexteSecondaire" Color="{StaticResource CouleurTexteSecondaire}" />
     <SolidColorBrush x:Key="Accent" Color="{StaticResource CouleurAccent}" />
     <SolidColorBrush x:Key="Avertissement" Color="{StaticResource CouleurAvertissement}" />
+    <SolidColorBrush x:Key="FondListe" Color="{StaticResource CouleurFondListe}" />
+    <SolidColorBrush x:Key="TexteListe" Color="{StaticResource CouleurTexteListe}" />
+    <SolidColorBrush x:Key="SurvolListe" Color="{StaticResource CouleurSurvolListe}" />
 
     <Style TargetType="Window">
         <Setter Property="Background" Value="{StaticResource FondFenetre}" />
@@ -60,10 +66,46 @@
     </Style>
 
     <Style TargetType="ComboBox">
-        <Setter Property="Background" Value="{StaticResource FondControle}" />
-        <Setter Property="Foreground" Value="#171A1F" />
+        <Style.Resources>
+            <!-- Le style TextBlock global est clair pour le thème sombre. Cette
+                 surcharge garantit un texte foncé dans la zone blanche native
+                 des ComboBox et dans leur liste déroulante. -->
+            <Style TargetType="TextBlock">
+                <Setter Property="Foreground" Value="{StaticResource TexteListe}" />
+            </Style>
+            <SolidColorBrush x:Key="{x:Static SystemColors.HighlightBrushKey}" Color="{StaticResource CouleurSurvolListe}" />
+            <SolidColorBrush x:Key="{x:Static SystemColors.HighlightTextBrushKey}" Color="{StaticResource CouleurTexteListe}" />
+        </Style.Resources>
+        <Setter Property="Background" Value="{StaticResource FondListe}" />
+        <Setter Property="Foreground" Value="{StaticResource TexteListe}" />
         <Setter Property="BorderBrush" Value="{StaticResource Bordure}" />
         <Setter Property="Padding" Value="6,4" />
+        <Setter Property="MinHeight" Value="30" />
+        <Setter Property="ItemContainerStyle">
+            <Setter.Value>
+                <Style TargetType="ComboBoxItem">
+                    <Style.Resources>
+                        <Style TargetType="TextBlock">
+                            <Setter Property="Foreground" Value="{StaticResource TexteListe}" />
+                        </Style>
+                    </Style.Resources>
+                    <Setter Property="Background" Value="{StaticResource FondListe}" />
+                    <Setter Property="Foreground" Value="{StaticResource TexteListe}" />
+                    <Setter Property="Padding" Value="8,6" />
+                    <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+                    <Style.Triggers>
+                        <Trigger Property="IsHighlighted" Value="True">
+                            <Setter Property="Background" Value="{StaticResource SurvolListe}" />
+                            <Setter Property="Foreground" Value="{StaticResource TexteListe}" />
+                        </Trigger>
+                        <Trigger Property="IsSelected" Value="True">
+                            <Setter Property="Background" Value="{StaticResource Accent}" />
+                            <Setter Property="Foreground" Value="#101512" />
+                        </Trigger>
+                    </Style.Triggers>
+                </Style>
+            </Setter.Value>
+        </Setter>
     </Style>
 
     <Style TargetType="CheckBox">
