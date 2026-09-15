@@ -20,6 +20,10 @@ Toutes les modifications notables de VibBus sont documentées ici. Le projet sui
 - logo 8-bits, avatar local et écran À propos ;
 - tests unitaires et génération d'une archive portable avec checksum.
 
+### Corrigé
+
+- rendu sombre et contraste renforcé des listes déroulantes, indépendamment du thème Windows.
+
 ### Validation restante
 
 - recette de communication sur équipements Modbus TCP et RTU physiques.
