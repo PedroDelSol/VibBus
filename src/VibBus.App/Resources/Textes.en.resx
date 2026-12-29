@@ -21,6 +21,7 @@
   <data name="Deconnecter" xml:space="preserve"><value>Disconnect</value></data>
   <data name="EtatConnexion" xml:space="preserve"><value>Connection status</value></data>
   <data name="NonConnecte" xml:space="preserve"><value>Not connected</value></data>
+  <data name="ConnexionPerdue" xml:space="preserve"><value>Connection lost. Click Connect to restore it.</value></data>
   <data name="CodeFonction" xml:space="preserve"><value>Function code</value></data>
   <data name="AdresseDebut" xml:space="preserve"><value>Start address</value></data>
   <data name="AdresseFin" xml:space="preserve"><value>End address</value></data>

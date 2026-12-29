@@ -3,6 +3,21 @@
 Toutes les modifications notables de VibBus sont documentées ici. Le projet suit
 [Semantic Versioning](https://semver.org/).
 
+## [Non publié]
+
+### Corrigé
+
+- en Modbus TCP, une adresse sans réponse épuise ses retries puis le scan continue, au lieu d'être traitée comme une perte de connexion ;
+- une réponse TCP arrivée après son timeout est écartée et n'est jamais attribuée à une autre adresse ;
+- la console affiche chaque réponse TCP en une seule ligne et décode les exceptions ;
+- après une perte de connexion, l'écran Connexion l'indique et permet de se reconnecter ;
+- un équipement occupé (exception 06) ne fige plus le scan : les essais sont bornés et Stop reste actif ;
+- une période de monitoring invalide n'empêche plus les démarrages suivants.
+
+### Ajouté
+
+- tests de communication à travers une vraie socket, avec un automate factice réservé aux tests.
+
 ## [1.0.0] - 2026-09-15
 
 ### Ajouté

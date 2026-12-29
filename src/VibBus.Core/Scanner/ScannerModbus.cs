@@ -15,6 +15,8 @@ namespace VibBus.Core.Scanner
     /// </summary>
     public sealed class ScannerModbus
     {
+        private const int AttenteEquipementOccupeMillisecondes = 250;
+
         private readonly object _verrouPause = new object();
         private TaskCompletionSource<bool> _signalReprise;
         private volatile CancellationTokenSource _annulationAttente;
@@ -297,6 +299,12 @@ namespace VibBus.Core.Scanner
                     {
                         throw;
                     }
+                }
+
+                if (derniereException.EquipementOccupe)
+                {
+                    // Un Stop annule cette attente et termine le scan.
+                    await Task.Delay(AttenteEquipementOccupeMillisecondes, _annulationAttente.Token).ConfigureAwait(false);
                 }
             }
 

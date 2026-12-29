@@ -44,14 +44,14 @@ namespace VibBus.Core.Journalisation
             }
         }
 
-        public void Ajouter(DirectionTrame direction, byte[] octets, bool tcp)
+        public void Ajouter(DirectionTrame direction, byte[] octets, bool tcp, bool reponsePerimee = false)
         {
             var trame = new TrameModbus
             {
                 Horodatage = DateTime.Now,
                 Direction = direction,
                 Octets = octets == null ? Array.Empty<byte>() : (byte[])octets.Clone(),
-                Decodage = Decoder(octets, tcp)
+                Decodage = Decoder(direction, octets, tcp) + (reponsePerimee ? " | Réponse tardive ignorée" : string.Empty)
             };
 
             lock (_verrou)
@@ -64,7 +64,7 @@ namespace VibBus.Core.Journalisation
                 else if (direction == DirectionTrame.Rx)
                 {
                     NombreRx++;
-                    if (_chronometreReponse.IsRunning)
+                    if (_chronometreReponse.IsRunning && !reponsePerimee)
                     {
                         _chronometreReponse.Stop();
                         trame.TempsReponseMillisecondes = _chronometreReponse.Elapsed.TotalMilliseconds;
@@ -117,7 +117,7 @@ namespace VibBus.Core.Journalisation
             _entrees.Enqueue(trame);
         }
 
-        private static string Decoder(byte[] octets, bool tcp)
+        private static string Decoder(DirectionTrame direction, byte[] octets, bool tcp)
         {
             if (octets == null || octets.Length == 0)
             {
@@ -133,6 +133,16 @@ namespace VibBus.Core.Journalisation
 
             var texte = $"Unité : {octets[indexUnite]} | FC : {octets[indexFonction]:X2}";
             var indexAdresse = indexFonction + 1;
+            if (direction == DirectionTrame.Rx)
+            {
+                if ((octets[indexFonction] & 0x80) != 0 && octets.Length > indexAdresse)
+                {
+                    texte += $" | Exception : {octets[indexAdresse]:X2}";
+                }
+
+                return texte;
+            }
+
             if (octets.Length >= indexAdresse + 4 && (octets[indexFonction] >= 1 && octets[indexFonction] <= 4))
             {
                 var adresse = (octets[indexAdresse] << 8) | octets[indexAdresse + 1];
