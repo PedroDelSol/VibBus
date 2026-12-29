@@ -1,14 +1,12 @@
 <Application x:Class="VibBus.App.App"
              xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
              xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-             xmlns:localisation="clr-namespace:VibBus.App.Localisation"
              StartupUri="Views/MainWindow.xaml">
     <Application.Resources>
         <ResourceDictionary>
             <ResourceDictionary.MergedDictionaries>
                 <ResourceDictionary Source="/VibBus;component/Resources/ThemeSombre.xaml" />
             </ResourceDictionary.MergedDictionaries>
-            <localisation:RessourcesTextes x:Key="Textes" />
             <BooleanToVisibilityConverter x:Key="BooleenVersVisibilite" />
         </ResourceDictionary>
     </Application.Resources>

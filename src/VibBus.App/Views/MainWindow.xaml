@@ -5,6 +5,7 @@
         xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
         xmlns:vues="clr-namespace:VibBus.App.Views"
         mc:Ignorable="d"
+        Style="{StaticResource FenetreSombre}"
         Title="{Binding TitreFenetre}"
         Icon="/VibBus;component/Resources/IconeVibBus.ico"
         Width="1360" Height="840" MinWidth="1060" MinHeight="680"
@@ -20,7 +21,7 @@
     <Grid>
         <Grid.RowDefinitions>
             <RowDefinition Height="32" />
-            <RowDefinition Height="68" />
+            <RowDefinition Height="60" />
             <RowDefinition Height="*" />
             <RowDefinition Height="30" />
         </Grid.RowDefinitions>
@@ -46,21 +47,42 @@
         </Menu>
 
         <Border Grid.Row="1" Background="{StaticResource FondPanneau}" BorderBrush="{StaticResource Bordure}" BorderThickness="0,0,0,1">
-            <Grid Margin="22,0">
-                <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
-                <StackPanel VerticalAlignment="Center">
-                    <Image Source="/VibBus;component/Resources/LogoVibBusEntete.png"
-                           Height="43" HorizontalAlignment="Left" Stretch="Uniform"
-                           RenderOptions.BitmapScalingMode="NearestNeighbor" />
-                    <TextBlock Text="{Binding Source={StaticResource Textes}, Path=Slogan}" Foreground="{StaticResource TexteSecondaire}" />
+            <Grid Margin="20,0">
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal">
+                    <Image Width="112" Height="38" Stretch="Uniform" RenderOptions.BitmapScalingMode="HighQuality">
+                        <Image.Source>
+                            <!-- Seul le dessin est gardé : le fichier contient de larges marges transparentes. -->
+                            <CroppedBitmap Source="/VibBus;component/Resources/LogoVibBusEntete.png" SourceRect="15,320,1195,400" />
+                        </Image.Source>
+                    </Image>
+                    <StackPanel Margin="14,0,0,0" VerticalAlignment="Center">
+                        <TextBlock FontSize="18" FontWeight="Bold"><Run Text="Vib" Foreground="{StaticResource Accent}" /><Run Text="Bus" /></TextBlock>
+                        <TextBlock Text="{Binding Source={StaticResource Textes}, Path=[Slogan]}" FontSize="12" Foreground="{StaticResource TexteSecondaire}" />
+                    </StackPanel>
                 </StackPanel>
-                <Border Grid.Column="1" BorderBrush="{StaticResource Accent}" BorderThickness="1" CornerRadius="3" Padding="10,5" VerticalAlignment="Center">
-                    <TextBlock Text="{Binding VersionApplication}" Foreground="{StaticResource Accent}" />
-                </Border>
+                <!-- L'état de la connexion reste visible depuis tous les onglets. -->
+                <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                    <Ellipse Width="10" Height="10" Margin="0,0,8,0">
+                        <Ellipse.Style>
+                            <Style TargetType="Ellipse">
+                                <Setter Property="Stroke" Value="{StaticResource TexteSecondaire}" />
+                                <Setter Property="StrokeThickness" Value="2" />
+                                <Style.Triggers>
+                                    <DataTrigger Binding="{Binding Connexion.EstConnecte}" Value="True">
+                                        <Setter Property="Fill" Value="{StaticResource Accent}" />
+                                        <Setter Property="Stroke" Value="{StaticResource Accent}" />
+                                    </DataTrigger>
+                                </Style.Triggers>
+                            </Style>
+                        </Ellipse.Style>
+                    </Ellipse>
+                    <TextBlock Text="{Binding Connexion.EtatConnexion}" FontWeight="SemiBold" MaxWidth="560" TextTrimming="CharacterEllipsis" />
+                </StackPanel>
             </Grid>
         </Border>
 
-        <TabControl x:Name="OngletsPrincipaux" Grid.Row="2" Margin="12">
+        <TabControl x:Name="OngletsPrincipaux" Grid.Row="2" Margin="12,4,12,8">
             <TabItem Header="{Binding Source={StaticResource Textes}, Path=OngletConnexion}"><vues:ConnexionView DataContext="{Binding Connexion}" /></TabItem>
             <TabItem Header="{Binding Source={StaticResource Textes}, Path=OngletScanner}"><vues:ScannerView DataContext="{Binding Scanner}" /></TabItem>
             <TabItem Header="{Binding Source={StaticResource Textes}, Path=OngletAnalyse}"><vues:AnalyseView DataContext="{Binding Analyse}" /></TabItem>
@@ -73,7 +95,8 @@
         <Border Grid.Row="3" Background="{StaticResource FondPanneau}" BorderBrush="{StaticResource Bordure}" BorderThickness="0,1,0,0">
             <Grid Margin="16,0">
                 <TextBlock Text="{Binding StatutApplication}" Foreground="{StaticResource TexteSecondaire}" />
-                <TextBlock Text="{Binding Source={StaticResource Textes}, Path=LectureSeule}" HorizontalAlignment="Right" Foreground="{StaticResource Accent}" />
+                <TextBlock Text="{Binding Source={StaticResource Textes}, Path=LectureSeule}" HorizontalAlignment="Right" Margin="0,0,60,0" Foreground="{StaticResource Accent}" />
+                <TextBlock Text="{Binding VersionApplication}" HorizontalAlignment="Right" Foreground="{StaticResource TexteSecondaire}" />
             </Grid>
         </Border>
     </Grid>

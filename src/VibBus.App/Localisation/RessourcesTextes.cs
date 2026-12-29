@@ -15,6 +15,10 @@ namespace VibBus.App.Localisation
         private static readonly ResourceManager Gestionnaire =
             new ResourceManager("VibBus.App.Resources.Textes", typeof(RessourcesTextes).Assembly);
 
+        // La culture du thread ne suffit pas : WPF la restaure après chaque opération du
+        // Dispatcher, ce qui ferait réapparaître des textes dans la langue précédente.
+        private static CultureInfo _culture;
+
         public RessourcesTextes()
         {
             CultureModifiee += CultureModifieeInterne;
@@ -27,6 +31,7 @@ namespace VibBus.App.Localisation
         public static void ChangerCulture(string codeLangue)
         {
             var culture = new CultureInfo(string.Equals(codeLangue, "en", StringComparison.OrdinalIgnoreCase) ? "en" : "fr");
+            _culture = culture;
             Thread.CurrentThread.CurrentCulture = culture;
             Thread.CurrentThread.CurrentUICulture = culture;
             CultureInfo.DefaultThreadCurrentCulture = culture;
@@ -36,7 +41,7 @@ namespace VibBus.App.Localisation
 
         private static string Lire(string cle)
         {
-            return Gestionnaire.GetString(cle, CultureInfo.CurrentUICulture) ?? cle;
+            return Gestionnaire.GetString(cle, _culture ?? CultureInfo.CurrentUICulture) ?? cle;
         }
 
         public string this[string cle] => Lire(cle);

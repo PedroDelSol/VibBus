@@ -4,6 +4,7 @@ using System.ComponentModel;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
+using VibBus.App.Localisation;
 using VibBus.App.Services;
 using VibBus.Core.Analyse;
 using VibBus.Core.Fonctions;
@@ -14,6 +15,10 @@ namespace VibBus.App.ViewModels
     public sealed class AnalyseViewModel : ViewModelBase
     {
         private readonly SessionVibBus _session;
+        private const int NombreMaximalSuggestions = 5000;
+        private const int IndexOngletRecherche = 3;
+        private int _indexOnglet;
+        private string _resumeRecherche = string.Empty;
         private string _brut = "—";
         private string _hexadecimal = "—";
         private string _binaire = "—";
@@ -32,7 +37,6 @@ namespace VibBus.App.ViewModels
             RechercherRealCommande = new CommandeAsynchrone(() => RechercherAsync(AnalyseAutomatique.RechercherReal));
             RechercherCompteursCommande = new CommandeAsynchrone(() => RechercherAsync(AnalyseAutomatique.RechercherCompteurs));
             _session.PropertyChanged += Session_PropertyChanged;
-            _session.Resultats.CollectionChanged += (_, __) => NotifierChangement(nameof(Registres));
         }
 
         public ObservableCollection<RegistreModbus> Registres => _session.Resultats;
@@ -55,6 +59,10 @@ namespace VibBus.App.ViewModels
                 Recalculer();
             }
         }
+
+        /// <summary>Onglet de résultats affiché ; une recherche ouvre le dernier.</summary>
+        public int IndexOnglet { get => _indexOnglet; set => Definir(ref _indexOnglet, value); }
+        public string ResumeRecherche { get => _resumeRecherche; private set => Definir(ref _resumeRecherche, value); }
 
         public string Brut { get => _brut; private set => Definir(ref _brut, value); }
         public string Hexadecimal { get => _hexadecimal; private set => Definir(ref _hexadecimal, value); }
@@ -135,7 +143,11 @@ namespace VibBus.App.ViewModels
             var copie = _session.Resultats.ToList();
             var resultats = await Task.Run(() => recherche(copie));
             Suggestions.Clear();
-            foreach (var suggestion in resultats.Take(5000)) Suggestions.Add(suggestion);
+            foreach (var suggestion in resultats.Take(NombreMaximalSuggestions)) Suggestions.Add(suggestion);
+            ResumeRecherche = resultats.Count > NombreMaximalSuggestions
+                ? string.Format(RessourcesTextes.Obtenir("ResultatsTronques"), resultats.Count, NombreMaximalSuggestions)
+                : string.Format(RessourcesTextes.Obtenir("ResultatsNombre"), resultats.Count);
+            IndexOnglet = IndexOngletRecherche;
         }
 
         private static string FormaterFlottant(double valeur)

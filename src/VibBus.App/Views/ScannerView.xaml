@@ -5,68 +5,99 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:types="clr-namespace:VibBus.Core.Types;assembly=VibBus.Core"
              mc:Ignorable="d" d:DesignHeight="640" d:DesignWidth="1200">
-    <Grid Margin="18">
-        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-        <TextBlock Style="{StaticResource TitreVue}" Text="{Binding Source={StaticResource Textes}, Path=TitreScanner}" Margin="0,0,0,12" />
-
+    <Grid Margin="8,14,8,6">
+        <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
+        <!-- Pas de titre ici : l'onglet nomme déjà l'écran et la place revient à la grille. -->
         <Border Grid.Row="1" Style="{StaticResource Carte}" Padding="12">
             <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="2*" /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /><ColumnDefinition /></Grid.ColumnDefinitions>
                 <StackPanel Grid.Column="0" Margin="0,0,9,0"><Label Content="{Binding Source={StaticResource Textes}, Path=CodeFonction}" /><ComboBox ItemsSource="{Binding CodesFonction}" DisplayMemberPath="Libelle" SelectedValuePath="Code" SelectedValue="{Binding CodeFonction}" /></StackPanel>
-                <StackPanel Grid.Column="1" Margin="0,0,9,0"><Label Content="{Binding Source={StaticResource Textes}, Path=[Debut]}" /><TextBox Text="{Binding AdresseDebut}" /></StackPanel>
-                <StackPanel Grid.Column="2" Margin="0,0,9,0"><Label Content="{Binding Source={StaticResource Textes}, Path=[FinIncluse]}" /><TextBox Text="{Binding AdresseFin}" /></StackPanel>
-                <StackPanel Grid.Column="3" Margin="0,0,9,0"><Label Content="{Binding Source={StaticResource Textes}, Path=[Taille]}" /><TextBox Text="{Binding TailleTrame}" /></StackPanel>
-                <StackPanel Grid.Column="4" Margin="0,0,9,0"><Label Content="{Binding Source={StaticResource Textes}, Path=Timeout}" /><TextBox Text="{Binding TimeoutMillisecondes}" /></StackPanel>
-                <StackPanel Grid.Column="5" Margin="0,0,9,0"><Label Content="{Binding Source={StaticResource Textes}, Path=Retries}" /><TextBox Text="{Binding NombreRetries}" /></StackPanel>
-                <StackPanel Grid.Column="6"><Label Content="{Binding Source={StaticResource Textes}, Path=[Delai]}" /><TextBox Text="{Binding DelaiInterTrameMillisecondes}" /></StackPanel>
+                <StackPanel Grid.Column="1" Margin="0,0,9,0"><Label Content="{Binding Source={StaticResource Textes}, Path=[Debut]}" /><TextBox Text="{Binding AdresseDebut, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                <StackPanel Grid.Column="2" Margin="0,0,9,0"><Label Content="{Binding Source={StaticResource Textes}, Path=[FinIncluse]}" /><TextBox Text="{Binding AdresseFin, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                <StackPanel Grid.Column="3" Margin="0,0,9,0"><Label Content="{Binding Source={StaticResource Textes}, Path=[Taille]}" /><TextBox Text="{Binding TailleTrame, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                <StackPanel Grid.Column="4" Margin="0,0,9,0"><Label Content="{Binding Source={StaticResource Textes}, Path=Timeout}" /><TextBox Text="{Binding TimeoutMillisecondes, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                <StackPanel Grid.Column="5" Margin="0,0,9,0"><Label Content="{Binding Source={StaticResource Textes}, Path=Retries}" /><TextBox Text="{Binding NombreRetries, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                <StackPanel Grid.Column="6"><Label Content="{Binding Source={StaticResource Textes}, Path=[Delai]}" /><TextBox Text="{Binding DelaiInterTrameMillisecondes, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
             </Grid>
         </Border>
 
-        <Border Grid.Row="2" Style="{StaticResource Carte}" Padding="10" Margin="0,10,0,10">
+        <Border Grid.Row="2" Style="{StaticResource Carte}" Padding="12,10" Margin="0,8,0,0">
             <Grid>
-                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="260" /><ColumnDefinition Width="150" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                <StackPanel Grid.Column="0" Orientation="Horizontal">
-                    <Button Style="{StaticResource BoutonPrincipal}" Content="{Binding Source={StaticResource Textes}, Path=Demarrer}" Command="{Binding DemarrerCommande}" />
-                    <Button Content="{Binding Source={StaticResource Textes}, Path=Pause}" Command="{Binding PauseCommande}" />
-                    <Button Content="{Binding Source={StaticResource Textes}, Path=Reprendre}" Command="{Binding ReprendreCommande}" />
-                    <Button Content="{Binding Source={StaticResource Textes}, Path=Stop}" Command="{Binding StopCommande}" />
+                <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Style="{StaticResource BoutonPrincipal}" Content="{Binding Source={StaticResource Textes}, Path=[Demarrer]}" Command="{Binding DemarrerCommande}" ToolTip="{Binding Source={StaticResource Textes}, Path=[RaccourciDemarrer]}" />
+                    <Button Style="{StaticResource BoutonPause}" Content="{Binding Source={StaticResource Textes}, Path=[Pause]}" Command="{Binding PauseCommande}" />
+                    <Button x:Name="BoutonReprendre" Style="{StaticResource BoutonReprise}" Content="{Binding Source={StaticResource Textes}, Path=[Reprendre]}" Command="{Binding ReprendreCommande}" />
+                    <Button Content="{Binding Source={StaticResource Textes}, Path=[Stop]}" Command="{Binding StopCommande}" ToolTip="{Binding Source={StaticResource Textes}, Path=[RaccourciStop]}" />
                 </StackPanel>
-                <TextBox Grid.Column="1" Margin="10,0" VerticalContentAlignment="Center" Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding Source={StaticResource Textes}, Path=[RechercheAide]}" />
-                <ComboBox Grid.Column="2" ItemsSource="{Binding EtatsFiltres}" DisplayMemberPath="Libelle" SelectedValuePath="Code" SelectedValue="{Binding FiltreEtat}" />
-                <CheckBox Grid.Column="3" Margin="12,0" Content="{Binding Source={StaticResource Textes}, Path=[UniquementModifies]}" IsChecked="{Binding UniquementModifies}" />
-                <CheckBox Grid.Column="4" Margin="12,0" Content="{Binding Source={StaticResource Textes}, Path=[UniquementNonZero]}" IsChecked="{Binding UniquementNonZero}" />
-                <Button Grid.Column="5" HorizontalAlignment="Right" Content="{Binding Source={StaticResource Textes}, Path=[ReinitialiserFiltres]}" Command="{Binding ReinitialiserFiltresCommande}" />
-                <StackPanel Grid.Row="1" Grid.ColumnSpan="6" Orientation="Horizontal" Margin="0,9,0,0">
-                    <TextBlock Text="{Binding Source={StaticResource Textes}, Path=[FiltreNumerique]}" Margin="0,0,8,0" />
-                    <ComboBox Width="110" ItemsSource="{Binding ChampsFiltresNumeriques}" DisplayMemberPath="Libelle" SelectedValuePath="Code" SelectedValue="{Binding ChampFiltreNumerique}" />
-                    <ComboBox Width="90" Margin="8,0" ItemsSource="{Binding OperateursFiltresNumeriques}" DisplayMemberPath="Libelle" SelectedValuePath="Code" SelectedValue="{Binding OperateurFiltreNumerique}" />
-                    <TextBox Width="110" Text="{Binding ValeurFiltre1, UpdateSourceTrigger=PropertyChanged}" />
-                    <TextBlock Text="{Binding Source={StaticResource Textes}, Path=[Et]}" Margin="8,0" />
-                    <TextBox Width="110" Text="{Binding ValeurFiltre2, UpdateSourceTrigger=PropertyChanged}" />
-                    <Border Width="1" Margin="16,0" Background="{StaticResource Bordure}" />
-                    <TextBlock Text="{Binding Source={StaticResource Textes}, Path=[FormatFinal]}" Margin="0,0,8,0" />
-                    <ComboBox Width="185"
-                              ItemsSource="{Binding FormatsAffichage}"
-                              DisplayMemberPath="Libelle"
-                              SelectedValuePath="Code"
-                              SelectedValue="{Binding FormatAffichageValeur}"
-                              ToolTip="{Binding Source={StaticResource Textes}, Path=[AideFormatFinal]}" />
-                    <TextBlock Text="{Binding Source={StaticResource Textes}, Path=[Ordre]}" Margin="14,0,8,0" />
-                    <ComboBox Width="190"
-                              ItemsSource="{Binding OrdresAffichage}"
-                              DisplayMemberPath="Libelle"
-                              SelectedValuePath="Code"
-                              SelectedValue="{Binding OrdreAffichageOctets}"
-                              ToolTip="{Binding Source={StaticResource Textes}, Path=[AideOrdreOctets]}" />
+                <StackPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                    <DockPanel Margin="0,0,0,7">
+                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal" Margin="16,0,0,0">
+                            <StackPanel.Resources>
+                                <Style x:Key="Compteur" TargetType="TextBlock"><Setter Property="FontWeight" Value="SemiBold" /><Setter Property="Margin" Value="5,0,14,0" /></Style>
+                            </StackPanel.Resources>
+                            <TextBlock Text="{Binding Source={StaticResource Textes}, Path=[Valides]}" Foreground="{StaticResource TexteSecondaire}" /><TextBlock Style="{StaticResource Compteur}" Text="{Binding NombreValides}" />
+                            <TextBlock Text="{Binding Source={StaticResource Textes}, Path=[NonZero]}" Foreground="{StaticResource TexteSecondaire}" /><TextBlock Style="{StaticResource Compteur}" Text="{Binding NombreNonZero}" />
+                            <TextBlock Text="{Binding Source={StaticResource Textes}, Path=[Invalides]}" Foreground="{StaticResource TexteSecondaire}" /><TextBlock Style="{StaticResource Compteur}" Text="{Binding NombreInvalides}" />
+                            <TextBlock Text="{Binding Source={StaticResource Textes}, Path=[Erreurs]}" Foreground="{StaticResource TexteSecondaire}" /><TextBlock Style="{StaticResource Compteur}" Margin="5,0,0,0" Text="{Binding NombreErreurs}" />
+                        </StackPanel>
+                        <TextBlock Text="{Binding Statut}" ToolTip="{Binding Statut}" TextTrimming="CharacterEllipsis" />
+                    </DockPanel>
+                    <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progression, Mode=OneWay}" />
                 </StackPanel>
             </Grid>
         </Border>
 
-        <Grid Grid.Row="3">
+        <StackPanel Grid.Row="3" Margin="0,12,0,8">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Margin="0" Content="{Binding Source={StaticResource Textes}, Path=[ReinitialiserFiltres]}" Command="{Binding ReinitialiserFiltresCommande}" />
+                <TextBlock DockPanel.Dock="Right" Margin="12,0" Text="{Binding ResumeAffichage}" Foreground="{StaticResource TexteSecondaire}" />
+                <CheckBox DockPanel.Dock="Right" Margin="16,0,0,0" Content="{Binding Source={StaticResource Textes}, Path=[UniquementNonZero]}" IsChecked="{Binding UniquementNonZero}" />
+                <CheckBox DockPanel.Dock="Right" Margin="16,0,0,0" Content="{Binding Source={StaticResource Textes}, Path=[UniquementModifies]}" IsChecked="{Binding UniquementModifies}" />
+                <ComboBox DockPanel.Dock="Right" Width="130" Margin="8,0,0,0" ItemsSource="{Binding EtatsFiltres}" DisplayMemberPath="Libelle" SelectedValuePath="Code" SelectedValue="{Binding FiltreEtat}" ToolTip="{Binding Source={StaticResource Textes}, Path=[Etat]}" />
+                <TextBox Text="{Binding Recherche, UpdateSourceTrigger=PropertyChanged}" Tag="{Binding Source={StaticResource Textes}, Path=[RechercheAide]}" ToolTip="{Binding Source={StaticResource Textes}, Path=[RechercheAide]}" AutomationProperties.Name="{Binding Source={StaticResource Textes}, Path=[RechercheAide]}" />
+            </DockPanel>
+            <WrapPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,8,28,0">
+                    <TextBlock Text="{Binding Source={StaticResource Textes}, Path=[FiltreNumerique]}" Margin="0,0,8,0" Foreground="{StaticResource TexteSecondaire}" />
+                    <ComboBox Width="110" ItemsSource="{Binding ChampsFiltresNumeriques}" DisplayMemberPath="Libelle" SelectedValuePath="Code" SelectedValue="{Binding ChampFiltreNumerique}" />
+                    <!-- Les critères n'apparaissent que lorsqu'ils servent. -->
+                    <StackPanel Orientation="Horizontal">
+                        <StackPanel.Style>
+                            <Style TargetType="StackPanel"><Style.Triggers><DataTrigger Binding="{Binding ChampFiltreNumerique}" Value="Aucun"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style>
+                        </StackPanel.Style>
+                        <ComboBox Width="115" Margin="8,0,0,0" ItemsSource="{Binding OperateursFiltresNumeriques}" DisplayMemberPath="Libelle" SelectedValuePath="Code" SelectedValue="{Binding OperateurFiltreNumerique}" />
+                        <TextBox Width="90" Margin="8,0,0,0" Text="{Binding ValeurFiltre1, UpdateSourceTrigger=PropertyChanged}">
+                            <TextBox.Style>
+                                <Style TargetType="TextBox" BasedOn="{StaticResource {x:Type TextBox}}"><Style.Triggers><DataTrigger Binding="{Binding OperateurFiltreNumerique}" Value="Aucun"><Setter Property="Visibility" Value="Collapsed" /></DataTrigger></Style.Triggers></Style>
+                            </TextBox.Style>
+                        </TextBox>
+                        <StackPanel Orientation="Horizontal">
+                            <StackPanel.Style>
+                                <Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed" /><Style.Triggers><DataTrigger Binding="{Binding OperateurFiltreNumerique}" Value="Entre"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers></Style>
+                            </StackPanel.Style>
+                            <TextBlock Text="{Binding Source={StaticResource Textes}, Path=[Et]}" Margin="8,0" />
+                            <TextBox Width="90" Text="{Binding ValeurFiltre2, UpdateSourceTrigger=PropertyChanged}" />
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Margin="0,8,0,0">
+                    <TextBlock Text="{Binding Source={StaticResource Textes}, Path=[FormatFinal]}" Margin="0,0,8,0" Foreground="{StaticResource TexteSecondaire}" />
+                    <ComboBox Width="150" ItemsSource="{Binding FormatsAffichage}" DisplayMemberPath="Libelle" SelectedValuePath="Code"
+                              SelectedValue="{Binding FormatAffichageValeur}" ToolTip="{Binding Source={StaticResource Textes}, Path=[AideFormatFinal]}" />
+                    <TextBlock Text="{Binding Source={StaticResource Textes}, Path=[Ordre]}" Margin="14,0,8,0" Foreground="{StaticResource TexteSecondaire}" />
+                    <ComboBox Width="155" ItemsSource="{Binding OrdresAffichage}" DisplayMemberPath="Libelle" SelectedValuePath="Code"
+                              SelectedValue="{Binding OrdreAffichageOctets}" ToolTip="{Binding Source={StaticResource Textes}, Path=[AideOrdreOctets]}" />
+                </StackPanel>
+            </WrapPanel>
+        </StackPanel>
+
+        <Grid Grid.Row="4">
             <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="210" /></Grid.ColumnDefinitions>
             <DataGrid x:Name="GrilleResultats" Grid.Column="0" MouseDoubleClick="GrilleResultats_MouseDoubleClick"
                       ColumnReordered="GrilleResultats_ColumnReordered"
+                      RowEditEnding="GrilleResultats_RowEditEnding"
+                      IsKeyboardFocusWithinChanged="GrilleResultats_IsKeyboardFocusWithinChanged"
                       ItemsSource="{Binding ResultatsVue}"
                       SelectedItem="{Binding RegistreSelectionne}"
                       AutoGenerateColumns="False" CanUserSortColumns="True" CanUserResizeColumns="True"
@@ -86,59 +117,63 @@
                 <DataGrid.RowStyle>
                     <Style TargetType="DataGridRow">
                         <Setter Property="Foreground" Value="{StaticResource Texte}" />
+                        <Setter Property="ToolTip" Value="{Binding Source={StaticResource Textes}, Path=[AideAnalyse]}" />
+                        <Setter Property="ToolTipService.InitialShowDelay" Value="1200" />
+                        <!-- Seul ce qui demande l'attention est teinté : écarts et lectures en échec. -->
                         <Style.Triggers>
-                            <DataTrigger Binding="{Binding EtatLecture}" Value="{x:Static types:EtatLecture.ValideZero}"><Setter Property="Background" Value="#202830" /></DataTrigger>
-                            <DataTrigger Binding="{Binding EtatLecture}" Value="{x:Static types:EtatLecture.ValideNonZero}"><Setter Property="Background" Value="#18372E" /></DataTrigger>
-                            <DataTrigger Binding="{Binding EstModifie}" Value="True"><Setter Property="Background" Value="#193B59" /></DataTrigger>
-                            <DataTrigger Binding="{Binding EtatLecture}" Value="{x:Static types:EtatLecture.IllegalDataAddress}"><Setter Property="Background" Value="#44283B" /></DataTrigger>
-                            <DataTrigger Binding="{Binding EtatLecture}" Value="{x:Static types:EtatLecture.Timeout}"><Setter Property="Background" Value="#4A3521" /></DataTrigger>
-                            <DataTrigger Binding="{Binding EtatLecture}" Value="{x:Static types:EtatLecture.ErreurConnexion}"><Setter Property="Background" Value="#4B2525" /></DataTrigger>
+                            <DataTrigger Binding="{Binding EstModifie}" Value="True"><Setter Property="Background" Value="{StaticResource LigneModifiee}" /></DataTrigger>
+                            <DataTrigger Binding="{Binding EtatLecture}" Value="{x:Static types:EtatLecture.IllegalDataAddress}"><Setter Property="Background" Value="{StaticResource LigneInvalide}" /></DataTrigger>
+                            <DataTrigger Binding="{Binding EtatLecture}" Value="{x:Static types:EtatLecture.IllegalFunction}"><Setter Property="Background" Value="{StaticResource LigneInvalide}" /></DataTrigger>
+                            <DataTrigger Binding="{Binding EtatLecture}" Value="{x:Static types:EtatLecture.Timeout}"><Setter Property="Background" Value="{StaticResource LigneTimeout}" /></DataTrigger>
+                            <DataTrigger Binding="{Binding EtatLecture}" Value="{x:Static types:EtatLecture.ErreurCrc}"><Setter Property="Background" Value="{StaticResource LigneErreur}" /></DataTrigger>
+                            <DataTrigger Binding="{Binding EtatLecture}" Value="{x:Static types:EtatLecture.ErreurConnexion}"><Setter Property="Background" Value="{StaticResource LigneErreur}" /></DataTrigger>
+                            <DataTrigger Binding="{Binding EtatLecture}" Value="{x:Static types:EtatLecture.ErreurProtocole}"><Setter Property="Background" Value="{StaticResource LigneErreur}" /></DataTrigger>
                         </Style.Triggers>
                     </Style>
                 </DataGrid.RowStyle>
                 <DataGrid.Columns>
-                    <DataGridTextColumn x:Name="ColonneAdresse" Header="{Binding Source={StaticResource Textes}, Path=[Adresse]}" Binding="{Binding Adresse}" IsReadOnly="True" />
-                    <DataGridTextColumn x:Name="ColonneReference" Header="{Binding Source={StaticResource Textes}, Path=[Reference]}" Binding="{Binding Reference}" IsReadOnly="True" />
-                    <DataGridTextColumn x:Name="ColonneEtat" Header="{Binding Source={StaticResource Textes}, Path=[Etat]}" Binding="{Binding EtatLecture}" IsReadOnly="True" Width="145" />
-                    <DataGridTextColumn x:Name="ColonneValeurN" Header="{Binding Source={StaticResource Textes}, Path=[ValeurN]}" Binding="{Binding ValeurActuelle}" IsReadOnly="True" />
-                    <DataGridTextColumn x:Name="ColonneValeurAffichee" Header="{Binding Source={StaticResource Textes}, Path=[ValeurInterpretee]}" Binding="{Binding ValeurAffichee}" IsReadOnly="True" Width="150" />
-                    <DataGridTextColumn x:Name="ColonneNMoins1" Header="{Binding Source={StaticResource Textes}, Path=[ValeurNMoins1]}" Binding="{Binding ValeurPrecedente}" IsReadOnly="True" />
-                    <DataGridTextColumn x:Name="ColonneDelta" Header="{Binding Source={StaticResource Textes}, Path=[Delta]}" Binding="{Binding Delta}" IsReadOnly="True" />
-                    <DataGridTextColumn x:Name="ColonneVariation" Header="{Binding Source={StaticResource Textes}, Path=[Variation]}" Binding="{Binding VariationPourcentage, StringFormat=0.####}" IsReadOnly="True" />
-                    <DataGridTextColumn x:Name="ColonneHex" Header="HEX" Binding="{Binding Hexadecimal}" IsReadOnly="True" />
-                    <DataGridTextColumn x:Name="ColonneInt16" Header="INT16" Binding="{Binding Int16}" IsReadOnly="True" />
-                    <DataGridTextColumn x:Name="ColonneUInt16" Header="UINT16" Binding="{Binding ValeurActuelle}" IsReadOnly="True" />
-                    <DataGridTextColumn x:Name="ColonneCommentaire" Header="{Binding Source={StaticResource Textes}, Path=[Commentaire]}" Binding="{Binding Commentaire, UpdateSourceTrigger=PropertyChanged}" Width="220" />
-                    <DataGridTextColumn x:Name="ColonneTemps" Header="{Binding Source={StaticResource Textes}, Path=[TempsMs]}" Binding="{Binding TempsReponseMillisecondes}" IsReadOnly="True" />
+                    <DataGridTextColumn x:Name="ColonneAdresse" Header="{Binding Source={StaticResource Textes}, Path=[Adresse]}" Binding="{Binding Adresse}" IsReadOnly="True" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                    <DataGridTextColumn x:Name="ColonneReference" Header="{Binding Source={StaticResource Textes}, Path=[Reference]}" Binding="{Binding Reference}" IsReadOnly="True" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                    <DataGridTemplateColumn x:Name="ColonneEtat" Header="{Binding Source={StaticResource Textes}, Path=[Etat]}" SortMemberPath="EtatLecture" ClipboardContentBinding="{Binding EtatLecture, Converter={StaticResource TexteEtat}}" IsReadOnly="True" Width="150">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" ToolTip="{Binding MessageErreur, TargetNullValue={x:Null}}">
+                                    <Ellipse Width="8" Height="8" Margin="0,0,8,0" Fill="{Binding EtatLecture, Converter={StaticResource PinceauEtat}}" />
+                                    <TextBlock Text="{Binding EtatLecture, Converter={StaticResource TexteEtat}}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
+                    <DataGridTextColumn x:Name="ColonneValeurN" Header="{Binding Source={StaticResource Textes}, Path=[ValeurN]}" Binding="{Binding ValeurActuelle}" IsReadOnly="True" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                    <DataGridTextColumn x:Name="ColonneValeurAffichee" Header="{Binding Source={StaticResource Textes}, Path=[ValeurInterpretee]}" Binding="{Binding ValeurAffichee}" IsReadOnly="True" Width="150" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                    <DataGridTextColumn x:Name="ColonneNMoins1" Header="{Binding Source={StaticResource Textes}, Path=[ValeurNMoins1]}" Binding="{Binding ValeurPrecedente}" IsReadOnly="True" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                    <DataGridTextColumn x:Name="ColonneDelta" Header="{Binding Source={StaticResource Textes}, Path=[Delta]}" Binding="{Binding Delta}" IsReadOnly="True" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                    <DataGridTextColumn x:Name="ColonneVariation" Header="{Binding Source={StaticResource Textes}, Path=[Variation]}" Binding="{Binding VariationPourcentage, StringFormat=0.####}" IsReadOnly="True" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                    <DataGridTextColumn x:Name="ColonneHex" Header="HEX" Binding="{Binding Hexadecimal}" IsReadOnly="True" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                    <DataGridTextColumn x:Name="ColonneInt16" Header="INT16" Binding="{Binding Int16}" IsReadOnly="True" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                    <DataGridTextColumn x:Name="ColonneUInt16" Header="UINT16" Binding="{Binding ValeurActuelle}" IsReadOnly="True" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                    <DataGridTextColumn x:Name="ColonneCommentaire" Header="{Binding Source={StaticResource Textes}, Path=[Commentaire]}" Binding="{Binding Commentaire, UpdateSourceTrigger=PropertyChanged}" EditingElementStyle="{StaticResource EditionCellule}" Width="220" />
+                    <DataGridTextColumn x:Name="ColonneTemps" Header="{Binding Source={StaticResource Textes}, Path=[TempsMs]}" Binding="{Binding TempsReponseMillisecondes}" IsReadOnly="True" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
                 </DataGrid.Columns>
             </DataGrid>
+            <TextBlock Style="{StaticResource MessageVide}" Text="{Binding MessageVide}" />
 
             <Border Grid.Column="1" Style="{StaticResource Carte}" Margin="10,0,0,0" Padding="10">
                 <DockPanel>
                     <TextBlock DockPanel.Dock="Top" Text="{Binding Source={StaticResource Textes}, Path=[ZonesContigues]}" FontWeight="SemiBold" Margin="0,0,0,8" />
-                    <ListBox x:Name="ListeZones" ItemsSource="{Binding Zones}" MouseDoubleClick="ListeZones_MouseDoubleClick">
+                    <ListBox x:Name="ListeZones" ToolTip="{Binding Source={StaticResource Textes}, Path=[AideZones]}" ItemsSource="{Binding Zones}" MouseDoubleClick="ListeZones_MouseDoubleClick">
                         <ListBox.ItemTemplate>
-                            <DataTemplate><TextBlock Margin="5"><Run Text="{Binding AdresseDebut}" /><Run Text=" .. " /><Run Text="{Binding AdresseFin}" /><Run Text="  " /><Run Text="{Binding Type}" /></TextBlock></DataTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal">
+                                    <Ellipse Width="8" Height="8" Margin="0,0,8,0" Fill="{Binding Type, Converter={StaticResource PinceauEtat}}" />
+                                    <TextBlock><Run Text="{Binding AdresseDebut}" /><Run Text=" – " /><Run Text="{Binding AdresseFin}" /></TextBlock>
+                                    <TextBlock Margin="8,0,0,0" Foreground="{StaticResource TexteSecondaire}" Text="{Binding Type, Converter={StaticResource TexteEtat}}" />
+                                </StackPanel>
+                            </DataTemplate>
                         </ListBox.ItemTemplate>
                     </ListBox>
                 </DockPanel>
             </Border>
         </Grid>
-
-        <Border Grid.Row="4" Background="{StaticResource FondPanneau}" Padding="10" Margin="0,10,0,0">
-            <Grid>
-                <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
-                <ProgressBar Minimum="0" Maximum="100" Value="{Binding Progression, Mode=OneWay}" />
-                <Grid Grid.Row="1" Margin="0,8,0,0">
-                    <TextBlock Text="{Binding Statut}" />
-                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                        <TextBlock Text="{Binding Source={StaticResource Textes}, Path=[Valides]}" Foreground="{StaticResource TexteSecondaire}" /><TextBlock Text="{Binding NombreValides}" Margin="0,0,12,0" />
-                        <TextBlock Text="{Binding Source={StaticResource Textes}, Path=[NonZero]}" Foreground="{StaticResource TexteSecondaire}" /><TextBlock Text="{Binding NombreNonZero}" Margin="0,0,12,0" />
-                        <TextBlock Text="{Binding Source={StaticResource Textes}, Path=[Invalides]}" Foreground="{StaticResource TexteSecondaire}" /><TextBlock Text="{Binding NombreInvalides}" Margin="0,0,12,0" />
-                        <TextBlock Text="{Binding Source={StaticResource Textes}, Path=[Erreurs]}" Foreground="{StaticResource TexteSecondaire}" /><TextBlock Text="{Binding NombreErreurs}" />
-                    </StackPanel>
-                </Grid>
-            </Grid>
-        </Border>
     </Grid>
 </UserControl>

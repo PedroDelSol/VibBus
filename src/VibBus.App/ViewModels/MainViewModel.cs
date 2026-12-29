@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
@@ -26,6 +27,20 @@ namespace VibBus.App.ViewModels
 
         public MainViewModel()
         {
+            // La langue doit être connue avant la création des vues-modèles, qui
+            // mémorisent leurs premiers libellés.
+            try
+            {
+                _servicePreferences = new ServicePreferencesVibBus();
+                _preferences = _servicePreferences.Charger();
+            }
+            catch
+            {
+                _preferences = new PreferencesVibBus();
+            }
+
+            RessourcesTextes.ChangerCulture(_preferences.Langue);
+
             _session = new SessionVibBus();
             _dialogues = new ServiceDialogueWpf();
             Connexion = new ConnexionViewModel(_session, _dialogues);
@@ -44,28 +59,22 @@ namespace VibBus.App.ViewModels
             QuitterCommande = new CommandeDelegate(() => Application.Current.Shutdown());
             OuvrirRecentCommande = new CommandeDelegate(async parametre => await OuvrirCheminAsync(parametre as string));
 
-            ProjetsRecents = new ObservableCollection<string>();
-            try
-            {
-                _servicePreferences = new ServicePreferencesVibBus();
-                _preferences = _servicePreferences.Charger();
-                foreach (var chemin in _preferences.ProjetsRecents.Where(File.Exists)) ProjetsRecents.Add(chemin);
-            }
-            catch
-            {
-                _preferences = new PreferencesVibBus();
-            }
+            ProjetsRecents = new ObservableCollection<string>(
+                (_preferences.ProjetsRecents ?? new System.Collections.Generic.List<string>()).Where(File.Exists));
 
             ChangerFrancaisCommande = new CommandeDelegate(() => ChangerLangue("fr"));
             ChangerAnglaisCommande = new CommandeDelegate(() => ChangerLangue("en"));
-            RessourcesTextes.ChangerCulture(_preferences.Langue);
 
             _journalApplication = _session.JournalApplication;
             try { _journalApplication?.Information("Démarrage de VibBus 1.0.0"); } catch { }
 
             StatutApplication = RessourcesTextes.Obtenir("Pret");
             _session.PropertyChanged += (_, __) => ActualiserCommandes();
-            _session.Resultats.CollectionChanged += (_, __) => ActualiserCommandes();
+            _session.Resultats.CollectionChanged += (_, e) =>
+            {
+                // Pendant un scan, seul le premier registre peut changer l'état des commandes.
+                if (e.Action != NotifyCollectionChangedAction.Add || _session.Resultats.Count == 1) ActualiserCommandes();
+            };
         }
 
         public ConnexionViewModel Connexion { get; }
@@ -267,6 +276,8 @@ namespace VibBus.App.ViewModels
         {
             _preferences.Langue = codeLangue;
             RessourcesTextes.ChangerCulture(codeLangue);
+            Connexion.ActualiserLangue();
+            Monitoring.ActualiserLangue();
             StatutApplication = RessourcesTextes.Obtenir("Pret");
             NotifierChangement(nameof(TitreFenetre));
             try { _servicePreferences?.Sauvegarder(_preferences); } catch { }

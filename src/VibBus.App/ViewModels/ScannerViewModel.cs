@@ -1,12 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Collections.ObjectModel;
+using System.Collections.Specialized;
 using System.ComponentModel;
 using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
 using System.Windows.Data;
+using System.Windows.Threading;
 using VibBus.App.Localisation;
 using VibBus.App.Services;
 using VibBus.Core.Fonctions;
@@ -20,12 +22,19 @@ namespace VibBus.App.ViewModels
         private readonly SessionVibBus _session;
         private readonly IServiceDialogue _dialogues;
         private readonly ScannerModbus _scanner = new ScannerModbus();
+        private readonly Dictionary<ushort, RegistreModbus> _registresParAdresse = new Dictionary<ushort, RegistreModbus>();
+        private readonly Queue<RegistreModbus> _registresRecus = new Queue<RegistreModbus>();
+        private const int TailleLotReception = 500;
+        private bool _receptionPlanifiee;
+        private bool _actualisationEnAttente;
+        private string _messageVide = string.Empty;
+        private string _resumeAffichage = string.Empty;
         private string _signatureDernierScan;
         private string _recherche = string.Empty;
         private string _filtreEtat = "Tous";
         private bool _uniquementModifies;
         private bool _uniquementNonZero;
-        private string _statut = "Prêt";
+        private string _statut = RessourcesTextes.Obtenir("Pret");
         private double _progression;
         private int _nombreValides;
         private int _nombreNonZero;
@@ -105,15 +114,18 @@ namespace VibBus.App.ViewModels
             Zones = new ObservableCollection<ZoneContigue>();
             ResultatsVue = CollectionViewSource.GetDefaultView(_session.Resultats);
             ResultatsVue.Filter = FiltrerRegistre;
+            foreach (var registre in _session.Resultats) _registresParAdresse[registre.Adresse] = registre;
+            _session.Resultats.CollectionChanged += Resultats_CollectionChanged;
             DemarrerCommande = new CommandeAsynchrone(DemarrerAsync, () => _session.EstConnecte && !_session.OperationActive);
             PauseCommande = new CommandeDelegate(_scanner.MettreEnPause, () => _scanner.EstEnCours && !_scanner.PauseDemandee && !_scanner.ArretDemande);
             ReprendreCommande = new CommandeDelegate(_scanner.Reprendre, () => _scanner.EstEnCours && _scanner.PauseDemandee && !_scanner.ArretDemande);
             StopCommande = new CommandeDelegate(_scanner.DemanderArret, () => _scanner.EstEnCours && !_scanner.ArretDemande);
             ReinitialiserFiltresCommande = new CommandeDelegate(ReinitialiserFiltres);
             _scanner.EtatModifie += Scanner_EtatModifie;
-            _session.EtatConnexionModifie += (_, __) => ActualiserCommandes();
-            _session.PropertyChanged += (_, __) => ActualiserCommandes();
+            _session.EtatConnexionModifie += (_, __) => { ActualiserCommandes(); ActualiserResume(); };
+            _session.PropertyChanged += (_, __) => { ActualiserCommandes(); ActualiserResume(); };
             RessourcesTextes.CultureModifiee += (_, __) => ActualiserLibellesFiltres();
+            ActualiserResume();
         }
 
         public ObservableCollection<OptionCodeFonction> CodesFonction { get; }
@@ -152,49 +164,49 @@ namespace VibBus.App.ViewModels
         public string Recherche
         {
             get => _recherche;
-            set { if (Definir(ref _recherche, value ?? string.Empty)) ResultatsVue.Refresh(); }
+            set { if (Definir(ref _recherche, value ?? string.Empty)) ActualiserVue(); }
         }
 
         public string FiltreEtat
         {
             get => _filtreEtat;
-            set { if (Definir(ref _filtreEtat, NormaliserFiltreEtat(value))) ResultatsVue.Refresh(); }
+            set { if (Definir(ref _filtreEtat, NormaliserFiltreEtat(value))) ActualiserVue(); }
         }
 
         public bool UniquementModifies
         {
             get => _uniquementModifies;
-            set { if (Definir(ref _uniquementModifies, value)) ResultatsVue.Refresh(); }
+            set { if (Definir(ref _uniquementModifies, value)) ActualiserVue(); }
         }
 
         public bool UniquementNonZero
         {
             get => _uniquementNonZero;
-            set { if (Definir(ref _uniquementNonZero, value)) ResultatsVue.Refresh(); }
+            set { if (Definir(ref _uniquementNonZero, value)) ActualiserVue(); }
         }
 
         public string ChampFiltreNumerique
         {
             get => _champFiltreNumerique;
-            set { if (Definir(ref _champFiltreNumerique, value ?? "Aucun")) ResultatsVue.Refresh(); }
+            set { if (Definir(ref _champFiltreNumerique, value ?? "Aucun")) ActualiserVue(); }
         }
 
         public string OperateurFiltreNumerique
         {
             get => _operateurFiltreNumerique;
-            set { if (Definir(ref _operateurFiltreNumerique, value ?? "Aucun")) ResultatsVue.Refresh(); }
+            set { if (Definir(ref _operateurFiltreNumerique, value ?? "Aucun")) ActualiserVue(); }
         }
 
         public long ValeurFiltre1
         {
             get => _valeurFiltre1;
-            set { if (Definir(ref _valeurFiltre1, value)) ResultatsVue.Refresh(); }
+            set { if (Definir(ref _valeurFiltre1, value)) ActualiserVue(); }
         }
 
         public long ValeurFiltre2
         {
             get => _valeurFiltre2;
-            set { if (Definir(ref _valeurFiltre2, value)) ResultatsVue.Refresh(); }
+            set { if (Definir(ref _valeurFiltre2, value)) ActualiserVue(); }
         }
 
         public string FormatAffichageValeur
@@ -228,6 +240,11 @@ namespace VibBus.App.ViewModels
         public int NombreInvalides { get => _nombreInvalides; private set => Definir(ref _nombreInvalides, value); }
         public int NombreErreurs { get => _nombreErreurs; private set => Definir(ref _nombreErreurs, value); }
         public TimeSpan? TempsRestant { get => _tempsRestant; private set => Definir(ref _tempsRestant, value); }
+
+        /// <summary>Explique pourquoi la grille est vide ; chaîne vide dès qu'une ligne est affichée.</summary>
+        public string MessageVide { get => _messageVide; private set => Definir(ref _messageVide, value); }
+
+        public string ResumeAffichage { get => _resumeAffichage; private set => Definir(ref _resumeAffichage, value); }
 
         public IReadOnlyList<string> ColonnesVisibles => _colonnesVisibles;
 
@@ -320,7 +337,7 @@ namespace VibBus.App.ViewModels
                 {
                     RegistresPrecedents = precedents,
                     Progression = progression,
-                    ResultatMisAJour = registre => Application.Current.Dispatcher.BeginInvoke(new Action(() => AjouterOuRemplacer(registre))),
+                    ResultatMisAJour = RecevoirRegistre,
                     DemanderSubdivisionAsync = DemanderSubdivisionAsync
                 };
 
@@ -331,7 +348,15 @@ namespace VibBus.App.ViewModels
                         contexte,
                         CancellationToken.None));
 
-                _session.RemplacerResultats(resultat.Registres);
+                // Les registres reçus sont déjà affichés : seuls les non lus restent à ajouter.
+                // La sélection, le défilement et une saisie en cours sont ainsi conservés.
+                TraiterRegistresRecus(int.MaxValue);
+                foreach (var registre in resultat.Registres)
+                {
+                    if (!_registresParAdresse.ContainsKey(registre.Adresse)) _session.Resultats.Add(registre);
+                }
+
+                if (RegistreSelectionne == null) RegistreSelectionne = _session.Resultats.FirstOrDefault();
                 foreach (var zone in DetecteurZonesContigues.Detecter(resultat.Registres)) Zones.Add(zone);
                 ActualiserValeursAffichees();
                 _signatureDernierScan = signature;
@@ -346,6 +371,7 @@ namespace VibBus.App.ViewModels
             }
             finally
             {
+                TempsRestant = null;
                 _session.OperationActive = false;
                 ActualiserCommandes();
             }
@@ -370,19 +396,118 @@ namespace VibBus.App.ViewModels
             TempsRestant = progression.TempsRestantEstime;
             Statut = string.Format(
                 RessourcesTextes.Obtenir("ProgressionScan"),
-                progression.Etat,
+                ConvertisseurTexteEtat.Traduire(progression.Etat),
                 progression.AdresseCourante,
                 progression.NombreTraite,
                 progression.NombreTotal);
+            if (progression.TempsRestantEstime.HasValue)
+            {
+                Statut += " — " + string.Format(
+                    RessourcesTextes.Obtenir("TempsRestant"),
+                    progression.TempsRestantEstime.Value.ToString(@"hh\:mm\:ss"));
+            }
+
             ActualiserCommandes();
         }
 
-        private void AjouterOuRemplacer(RegistreModbus registre)
+        /// <summary>
+        /// Appelé par le thread de scan : les registres sont mis en file, puis affichés
+        /// par lots pour que l'interface reste disponible sur les grandes plages.
+        /// </summary>
+        private void RecevoirRegistre(RegistreModbus registre)
         {
-            var existant = _session.Resultats.FirstOrDefault(item => item.Adresse == registre.Adresse);
-            if (existant == null) _session.Resultats.Add(registre);
-            ActualiserValeursAfficheesAutour(registre.Adresse);
+            lock (_registresRecus)
+            {
+                _registresRecus.Enqueue(registre);
+                if (_receptionPlanifiee) return;
+                _receptionPlanifiee = true;
+            }
+
+            PlanifierReception();
+        }
+
+        private void PlanifierReception()
+        {
+            Application.Current.Dispatcher.BeginInvoke(
+                new Action(() => TraiterRegistresRecus(TailleLotReception)),
+                DispatcherPriority.Background);
+        }
+
+        private void TraiterRegistresRecus(int tailleMaximale)
+        {
+            var lot = new List<RegistreModbus>();
+            bool resteDesRegistres;
+            lock (_registresRecus)
+            {
+                while (_registresRecus.Count > 0 && lot.Count < tailleMaximale) lot.Add(_registresRecus.Dequeue());
+                resteDesRegistres = _registresRecus.Count > 0;
+                _receptionPlanifiee = resteDesRegistres;
+            }
+
+            foreach (var registre in lot)
+            {
+                if (_registresParAdresse.ContainsKey(registre.Adresse)) registre.SignalerModification();
+                else _session.Resultats.Add(registre);
+                ActualiserValeursAfficheesAutour(registre.Adresse);
+            }
+
+            if (lot.Count > 0) ActualiserResume();
+            if (resteDesRegistres) PlanifierReception();
+        }
+
+        private void Resultats_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            if (e.Action == NotifyCollectionChangedAction.Add)
+            {
+                foreach (RegistreModbus registre in e.NewItems) _registresParAdresse[registre.Adresse] = registre;
+                return;
+            }
+
+            _registresParAdresse.Clear();
+            foreach (var registre in _session.Resultats) _registresParAdresse[registre.Adresse] = registre;
+        }
+
+        /// <summary>
+        /// WPF interdit de rafraîchir la vue pendant la saisie d'un commentaire. La demande
+        /// est alors différée jusqu'à la fin de l'édition de la ligne.
+        /// </summary>
+        private void ActualiserVue()
+        {
+            if (ResultatsVue is IEditableCollectionView vueEditable && vueEditable.IsEditingItem)
+            {
+                _actualisationEnAttente = true;
+                return;
+            }
+
+            _actualisationEnAttente = false;
             ResultatsVue.Refresh();
+            ActualiserResume();
+        }
+
+        public void TerminerEdition()
+        {
+            if (_actualisationEnAttente) ActualiserVue();
+        }
+
+        private void ActualiserResume()
+        {
+            var nombreAffiches = (ResultatsVue as CollectionView)?.Count ?? 0;
+            var nombreTotal = _session.Resultats.Count;
+            ResumeAffichage = nombreTotal == 0
+                ? string.Empty
+                : string.Format(RessourcesTextes.Obtenir("ResumeAffichage"), nombreAffiches, nombreTotal);
+
+            string cle = null;
+            if (nombreTotal == 0)
+            {
+                cle = !_session.EstConnecte ? "VideNonConnecte" : (_scanner.EstEnCours ? "VideScanEnCours" : "VidePretAScanner");
+            }
+            else if (nombreAffiches == 0)
+            {
+                cle = "VideFiltres";
+            }
+
+            MessageVide = cle == null ? string.Empty : RessourcesTextes.Obtenir(cle);
         }
 
         private bool FiltrerRegistre(object objet)
@@ -431,7 +556,7 @@ namespace VibBus.App.ViewModels
             NotifierChangement(nameof(OperateurFiltreNumerique));
             NotifierChangement(nameof(ValeurFiltre1));
             NotifierChangement(nameof(ValeurFiltre2));
-            ResultatsVue.Refresh();
+            ActualiserVue();
         }
 
         private bool AppliquerFiltreNumerique(RegistreModbus registre)
@@ -479,31 +604,31 @@ namespace VibBus.App.ViewModels
                 option.ActualiserLangue();
             }
 
+            if (_session.Resultats.Count == 0 && !_scanner.EstEnCours) Statut = RessourcesTextes.Obtenir("Pret");
+            CollectionViewSource.GetDefaultView(Zones).Refresh();
             ActualiserValeursAffichees();
         }
 
         private void ActualiserValeursAffichees()
         {
-            var registres = _session.Resultats.ToDictionary(item => item.Adresse);
             foreach (var registre in _session.Resultats)
             {
-                registre.ValeurAffichee = FormaterValeur(registre.Adresse, registres);
+                registre.ValeurAffichee = FormaterValeur(registre.Adresse, _registresParAdresse);
             }
 
-            ResultatsVue.Refresh();
+            ActualiserVue();
         }
 
         private void ActualiserValeursAfficheesAutour(ushort adresseRecue)
         {
             var format = ObtenirFormatAffichage();
             var nombreMots = FormateurValeurRegistre.ObtenirNombreMots(format);
-            var registres = _session.Resultats.ToDictionary(item => item.Adresse);
             var premiereAdresse = Math.Max(0, adresseRecue - nombreMots + 1);
             for (var adresse = premiereAdresse; adresse <= adresseRecue; adresse++)
             {
-                if (registres.TryGetValue((ushort)adresse, out var registre))
+                if (_registresParAdresse.TryGetValue((ushort)adresse, out var registre))
                 {
-                    registre.ValeurAffichee = FormaterValeur((ushort)adresse, registres);
+                    registre.ValeurAffichee = FormaterValeur((ushort)adresse, _registresParAdresse);
                 }
             }
         }
