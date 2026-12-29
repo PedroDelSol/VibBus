@@ -15,6 +15,16 @@ acquisitions et interpréter les données sans jamais modifier l'équipement.
 > communication publique n'expose que FC01, FC02, FC03 et FC04. Aucun appel
 > d'écriture Modbus n'est disponible dans l'interface ou le cœur métier.
 
+## Télécharger
+
+1. Télécharger [VibBus-1.0.0-win-net48-portable.zip](https://github.com/PedroDelSol/VibBus/raw/main/dist/VibBus-1.0.0-win-net48-portable.zip).
+2. Extraire tout le dossier.
+3. Lancer `VibBus.exe`, en gardant les DLL à côté.
+
+Windows avec .NET Framework 4.8 est nécessaire. L'exécutable n'est pas signé :
+Windows peut afficher un avertissement au premier lancement. Cette version reste à
+valider sur des équipements réels, voir [la recette](docs/RECETTE_MATERIELLE.md).
+
 ## Fonctionnalités V1.0
 
 - Modbus TCP persistant et Modbus RTU ;
