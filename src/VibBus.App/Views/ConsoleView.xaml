@@ -5,14 +5,21 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignHeight="620" d:DesignWidth="1150"
              DataContextChanged="ConsoleView_DataContextChanged">
-    <Grid Margin="20">
+    <Grid Margin="8,14,8,6">
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
         <TextBlock Style="{StaticResource TitreVue}" Text="{Binding Source={StaticResource Textes}, Path=TitreConsole}" />
         <Border Grid.Row="1" Style="{StaticResource Carte}" Padding="10" Margin="0,0,0,10">
             <Grid>
                 <StackPanel Orientation="Horizontal">
                     <Button Content="{Binding Source={StaticResource Textes}, Path=[Effacer]}" Command="{Binding EffacerCommande}" />
-                    <Button Content="{Binding Source={StaticResource Textes}, Path=[PauseAffichage]}" Command="{Binding BasculerPauseCommande}" />
+                    <Button Command="{Binding BasculerPauseCommande}">
+                        <Button.Style>
+                            <Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                                <Setter Property="Content" Value="{Binding Source={StaticResource Textes}, Path=[PauseAffichage]}" />
+                                <Style.Triggers><DataTrigger Binding="{Binding AffichageEnPause}" Value="True"><Setter Property="Content" Value="{Binding Source={StaticResource Textes}, Path=[ReprendreAffichage]}" /></DataTrigger></Style.Triggers>
+                            </Style>
+                        </Button.Style>
+                    </Button>
                     <Button Content="{Binding Source={StaticResource Textes}, Path=[Exporter]}" Command="{Binding ExporterCommande}" />
                     <CheckBox Content="{Binding Source={StaticResource Textes}, Path=[AutoScroll]}" IsChecked="{Binding AutoScroll}" Margin="14,0" />
                 </StackPanel>
@@ -24,20 +31,38 @@
             </Grid>
         </Border>
 
-        <ListBox x:Name="ListeTrames" Grid.Row="2" ItemsSource="{Binding Trames}" FontFamily="Consolas" ScrollViewer.HorizontalScrollBarVisibility="Auto" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
+        <ListBox x:Name="ListeTrames" Grid.Row="2" ItemsSource="{Binding Trames}" FontFamily="Consolas" VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling">
             <ListBox.ItemTemplate>
                 <DataTemplate>
-                    <Border BorderBrush="{StaticResource Bordure}" BorderThickness="0,0,0,1" Padding="7">
-                        <StackPanel>
-                            <TextBlock><Run Text="[" /><Run Text="{Binding Horodatage, StringFormat=yyyy-MM-dd HH:mm:ss.fff}" /><Run Text="]  " /><Run Text="{Binding Direction}" FontWeight="Bold" /></TextBlock>
-                            <TextBlock Text="{Binding Hexadecimal}" TextWrapping="NoWrap" Foreground="{StaticResource Accent}" />
-                            <TextBlock Text="{Binding Decodage}" Foreground="{StaticResource TexteSecondaire}" />
-                            <TextBlock Text="{Binding TempsReponseMillisecondes, StringFormat=Temps réponse : {0:0.###} ms}" Foreground="{StaticResource TexteSecondaire}" />
-                            <TextBlock Text="{Binding Erreur}" Foreground="{StaticResource Avertissement}" />
+                    <Grid>
+                        <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="64" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
+                        <TextBlock VerticalAlignment="Top" Margin="0,0,14,0" Foreground="{StaticResource TexteSecondaire}" Text="{Binding Horodatage, StringFormat=HH:mm:ss.fff}" ToolTip="{Binding Horodatage, StringFormat=yyyy-MM-dd HH:mm:ss.fff}" />
+                        <TextBlock x:Name="Sens" Grid.Column="1" VerticalAlignment="Top" FontWeight="Bold" Foreground="{StaticResource Accent}" Text="TX" />
+                        <StackPanel Grid.Column="2">
+                            <TextBlock x:Name="Octets" Text="{Binding Hexadecimal}" TextWrapping="Wrap" />
+                            <TextBlock x:Name="Decodage" Text="{Binding Decodage}" TextWrapping="Wrap" Foreground="{StaticResource TexteSecondaire}" />
+                            <TextBlock x:Name="Temps" Foreground="{StaticResource TexteSecondaire}"><Run Text="{Binding Source={StaticResource Textes}, Path=[LibelleTempsReponse], Mode=OneWay}" /><Run Text="{Binding TempsReponseMillisecondes, StringFormat=0.### ms, Mode=OneWay}" /></TextBlock>
+                            <TextBlock x:Name="Erreur" Text="{Binding Erreur}" TextWrapping="Wrap" Foreground="{StaticResource Erreur}" />
                         </StackPanel>
-                    </Border>
+                    </Grid>
+                    <DataTemplate.Triggers>
+                        <DataTrigger Binding="{Binding Direction}" Value="Rx"><Setter TargetName="Sens" Property="Text" Value="RX" /><Setter TargetName="Sens" Property="Foreground" Value="{StaticResource Reception}" /></DataTrigger>
+                        <DataTrigger Binding="{Binding Direction}" Value="Erreur"><Setter TargetName="Sens" Property="Text" Value="{Binding Source={StaticResource Textes}, Path=[Erreur]}" /><Setter TargetName="Sens" Property="Foreground" Value="{StaticResource Erreur}" /></DataTrigger>
+                        <DataTrigger Binding="{Binding Hexadecimal}" Value=""><Setter TargetName="Octets" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                        <DataTrigger Binding="{Binding Decodage}" Value=""><Setter TargetName="Decodage" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                        <DataTrigger Binding="{Binding TempsReponseMillisecondes}" Value="{x:Null}"><Setter TargetName="Temps" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                        <DataTrigger Binding="{Binding Erreur}" Value=""><Setter TargetName="Erreur" Property="Visibility" Value="Collapsed" /></DataTrigger>
+                    </DataTemplate.Triggers>
                 </DataTemplate>
             </ListBox.ItemTemplate>
         </ListBox>
+        <TextBlock Grid.Row="2" Text="{Binding Source={StaticResource Textes}, Path=[VideConsole]}">
+            <TextBlock.Style>
+                <Style TargetType="TextBlock" BasedOn="{StaticResource MessageVide}">
+                    <Setter Property="Visibility" Value="Collapsed" />
+                    <Style.Triggers><DataTrigger Binding="{Binding Trames.Count}" Value="0"><Setter Property="Visibility" Value="Visible" /></DataTrigger></Style.Triggers>
+                </Style>
+            </TextBlock.Style>
+        </TextBlock>
     </Grid>
 </UserControl>

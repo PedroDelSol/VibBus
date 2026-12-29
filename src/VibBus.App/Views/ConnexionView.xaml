@@ -5,37 +5,46 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:types="clr-namespace:VibBus.Core.Types;assembly=VibBus.Core"
              mc:Ignorable="d" d:DesignHeight="600" d:DesignWidth="1100">
+    <UserControl.Resources>
+        <!-- Changer de mode ou d'identifiant pendant une connexion fausserait les lectures. -->
+        <Style x:Key="ReglagesConnexion" TargetType="Panel">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding EstConnecte}" Value="True"><Setter Property="IsEnabled" Value="False" /></DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <DataTemplate x:Key="ValeurTraduite"><TextBlock Text="{Binding Converter={StaticResource TexteEtat}}" /></DataTemplate>
+    </UserControl.Resources>
     <ScrollViewer VerticalScrollBarVisibility="Auto">
-        <Grid Margin="24">
+        <Grid Margin="20" MaxWidth="980" HorizontalAlignment="Left">
             <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
             <TextBlock Style="{StaticResource TitreVue}" Text="{Binding Source={StaticResource Textes}, Path=TitreConnexion}" />
 
-            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,16">
+            <StackPanel Grid.Row="1" Orientation="Horizontal" Margin="0,0,0,14" Style="{StaticResource ReglagesConnexion}">
                 <TextBlock Text="{Binding Source={StaticResource Textes}, Path=Mode}" Margin="0,0,12,0" />
-                <RadioButton Content="Modbus TCP" Margin="0,0,22,0" IsChecked="{Binding EstTcp, Mode=OneWay}" Checked="Tcp_Checked" />
+                <RadioButton Content="Modbus TCP" Margin="0,0,8,0" IsChecked="{Binding EstTcp, Mode=OneWay}" Checked="Tcp_Checked" />
                 <RadioButton Content="Modbus RTU" IsChecked="{Binding EstRtu, Mode=OneWay}" Checked="Rtu_Checked" />
             </StackPanel>
 
-            <Grid Grid.Row="2">
+            <Grid Grid.Row="2" MinWidth="900" Style="{StaticResource ReglagesConnexion}">
                 <Border Style="{StaticResource Carte}" Visibility="{Binding EstTcp, Converter={StaticResource BooleenVersVisibilite}}">
                     <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="180" /><ColumnDefinition Width="180" /></Grid.ColumnDefinitions>
                         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /></Grid.RowDefinitions>
                         <StackPanel Grid.Column="0" Margin="0,0,14,0"><Label Content="{Binding Source={StaticResource Textes}, Path=AdresseIp}" /><TextBox Text="{Binding AdresseIp, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
-                        <StackPanel Grid.Column="1" Margin="0,0,14,0"><Label Content="{Binding Source={StaticResource Textes}, Path=Port}" /><TextBox Text="{Binding PortTcp}" /></StackPanel>
-                        <StackPanel Grid.Column="2"><Label Content="{Binding Source={StaticResource Textes}, Path=UnitId}" /><TextBox Text="{Binding UnitId}" /></StackPanel>
+                        <StackPanel Grid.Column="1" Margin="0,0,14,0"><Label Content="{Binding Source={StaticResource Textes}, Path=Port}" /><TextBox Text="{Binding PortTcp, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
+                        <StackPanel Grid.Column="2"><Label Content="{Binding Source={StaticResource Textes}, Path=UnitId}" /><TextBox Text="{Binding UnitId, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
                     </Grid>
                 </Border>
 
                 <Border Style="{StaticResource Carte}" Visibility="{Binding EstRtu, Converter={StaticResource BooleenVersVisibilite}}">
                     <Grid>
                         <Grid.ColumnDefinitions><ColumnDefinition Width="190" /><ColumnDefinition Width="150" /><ColumnDefinition Width="130" /><ColumnDefinition Width="150" /><ColumnDefinition Width="150" /><ColumnDefinition Width="130" /></Grid.ColumnDefinitions>
-                        <StackPanel Grid.Column="0" Margin="0,0,12,0"><Label Content="{Binding Source={StaticResource Textes}, Path=[PortCom]}" /><DockPanel><ComboBox Width="125" ItemsSource="{Binding PortsSerie}" SelectedItem="{Binding PortSerie}" /><Button Margin="6,0,0,0" Padding="8,5" Content="↻" Command="{Binding ActualiserPortsCommande}" /></DockPanel></StackPanel>
+                        <StackPanel Grid.Column="0" Margin="0,0,12,0"><Label Content="{Binding Source={StaticResource Textes}, Path=[PortCom]}" /><DockPanel><ComboBox Width="125" ItemsSource="{Binding PortsSerie}" SelectedItem="{Binding PortSerie}" /><Button Margin="6,0,0,0" Padding="8,5" Content="↻" ToolTip="{Binding Source={StaticResource Textes}, Path=[ActualiserPorts]}" AutomationProperties.Name="{Binding Source={StaticResource Textes}, Path=[ActualiserPorts]}" Command="{Binding ActualiserPortsCommande}" /></DockPanel></StackPanel>
                         <StackPanel Grid.Column="1" Margin="0,0,12,0"><Label Content="Baudrate" /><ComboBox ItemsSource="{Binding Baudrates}" SelectedItem="{Binding Baudrate}" /></StackPanel>
                         <StackPanel Grid.Column="2" Margin="0,0,12,0"><Label Content="{Binding Source={StaticResource Textes}, Path=[DataBits]}" /><ComboBox ItemsSource="{Binding BitsDonneesDisponibles}" SelectedItem="{Binding BitsDonnees}" /></StackPanel>
-                        <StackPanel Grid.Column="3" Margin="0,0,12,0"><Label Content="{Binding Source={StaticResource Textes}, Path=[Parite]}" /><ComboBox ItemsSource="{Binding Parites}" SelectedItem="{Binding Parite}" /></StackPanel>
-                        <StackPanel Grid.Column="4" Margin="0,0,12,0"><Label Content="{Binding Source={StaticResource Textes}, Path=[StopBits]}" /><ComboBox ItemsSource="{Binding BitsArretDisponibles}" SelectedItem="{Binding BitsArret}" /></StackPanel>
-                        <StackPanel Grid.Column="5"><Label Content="Slave ID" /><TextBox Text="{Binding SlaveId}" /></StackPanel>
+                        <StackPanel Grid.Column="3" Margin="0,0,12,0"><Label Content="{Binding Source={StaticResource Textes}, Path=[Parite]}" /><ComboBox ItemsSource="{Binding Parites}" ItemTemplate="{StaticResource ValeurTraduite}" SelectedItem="{Binding Parite}" /></StackPanel>
+                        <StackPanel Grid.Column="4" Margin="0,0,12,0"><Label Content="{Binding Source={StaticResource Textes}, Path=[StopBits]}" /><ComboBox ItemsSource="{Binding BitsArretDisponibles}" ItemTemplate="{StaticResource ValeurTraduite}" SelectedItem="{Binding BitsArret}" /></StackPanel>
+                        <StackPanel Grid.Column="5"><Label Content="Slave ID" /><TextBox Text="{Binding SlaveId, UpdateSourceTrigger=PropertyChanged}" /></StackPanel>
                     </Grid>
                 </Border>
             </Grid>
@@ -48,7 +57,8 @@
                         <Button Content="{Binding Source={StaticResource Textes}, Path=Deconnecter}" Command="{Binding DeconnecterCommande}" />
                     </StackPanel>
                     <StackPanel Grid.Column="1" Margin="22,0,0,0" VerticalAlignment="Center">
-                        <TextBlock Text="{Binding EtatConnexion}" FontWeight="SemiBold" />
+                        <TextBlock Text="{Binding EtatConnexion}" FontWeight="SemiBold" TextWrapping="Wrap" />
+                        <TextBlock Text="{Binding Source={StaticResource Textes}, Path=[ReglagesVerrouilles]}" Foreground="{StaticResource TexteSecondaire}" Visibility="{Binding EstConnecte, Converter={StaticResource BooleenVersVisibilite}}" />
                         <TextBlock Text="{Binding MessageErreur}" Foreground="{StaticResource Avertissement}" TextWrapping="Wrap" />
                     </StackPanel>
                 </Grid>

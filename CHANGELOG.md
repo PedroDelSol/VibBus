@@ -12,7 +12,20 @@ Toutes les modifications notables de VibBus sont documentées ici. Le projet sui
 - la console affiche chaque réponse TCP en une seule ligne et décode les exceptions ;
 - après une perte de connexion, l'écran Connexion l'indique et permet de se reconnecter ;
 - un équipement occupé (exception 06) ne fige plus le scan : les essais sont bornés et Stop reste actif ;
-- une période de monitoring invalide n'empêche plus les démarrages suivants.
+- une période de monitoring invalide n'empêche plus les démarrages suivants ;
+- Pause et Stop restent disponibles pendant tout le monitoring ;
+- la fenêtre principale et la demande de subdivision utilisent réellement le thème sombre ;
+- la saisie d'un commentaire n'est plus perturbée par l'arrivée de résultats ou un changement de filtre ;
+- les textes suivent la langue choisie dès le démarrage.
+
+### Modifié
+
+- le Scanner affiche les résultats par lots : l'interface reste disponible sur les grandes plages ;
+- l'état de la connexion est visible depuis tous les onglets, et ses réglages sont verrouillés tant qu'elle est ouverte ;
+- le Scanner regroupe commandes, progression et temps restant, traduit les états et explique une grille vide ;
+- dans le Monitoring, l'historique présente le dernier relevé en premier ;
+- dans l'Analyse, une recherche ouvre ses résultats et signale une liste tronquée ;
+- la console distingue TX et RX par la couleur et masque les lignes sans contenu.
 
 ### Ajouté
 

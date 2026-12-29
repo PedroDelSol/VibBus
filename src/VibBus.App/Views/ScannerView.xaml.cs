@@ -44,6 +44,20 @@ namespace VibBus.App.Views
             Dispatcher.BeginInvoke(new Action(AppliquerConfigurationColonnes), DispatcherPriority.Loaded);
         }
 
+        private void GrilleResultats_RowEditEnding(object sender, DataGridRowEditEndingEventArgs e)
+        {
+            // L'édition n'est réellement close qu'après cet événement.
+            Dispatcher.BeginInvoke(
+                new Action(() => (DataContext as ScannerViewModel)?.TerminerEdition()),
+                DispatcherPriority.Background);
+        }
+
+        private void GrilleResultats_IsKeyboardFocusWithinChanged(object sender, DependencyPropertyChangedEventArgs e)
+        {
+            // Quitter la grille valide le commentaire saisi, sans quoi les filtres resteraient bloqués.
+            if (!(bool)e.NewValue) GrilleResultats.CommitEdit(DataGridEditingUnit.Row, true);
+        }
+
         private void Colonne_Changee(object sender, RoutedEventArgs e)
         {
             if (_applicationConfiguration || !(sender is MenuItem element)) return;

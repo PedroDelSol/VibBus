@@ -18,6 +18,8 @@ namespace VibBus.App.ViewModels
         private ushort _adresseAAjouter;
         private ushort? _adresseSelectionnee;
         private int _periodeMillisecondes = 500;
+        private const int TailleHistorique = 1000;
+        private string _messageVide = string.Empty;
         private string _statut = RessourcesTextes.Obtenir("Arrete");
 
         public MonitoringViewModel(SessionVibBus session, IServiceDialogue dialogues)
@@ -38,6 +40,7 @@ namespace VibBus.App.ViewModels
             _session.EtatConnexionModifie += (_, __) => ActualiserCommandes();
             _session.PropertyChanged += (_, __) => ActualiserCommandes();
             Adresses.CollectionChanged += (_, __) => ActualiserCommandes();
+            ActualiserMessageVide();
         }
 
         public ObservableCollection<ushort> Adresses { get; }
@@ -69,6 +72,16 @@ namespace VibBus.App.ViewModels
 
         public int PeriodeMillisecondes { get => _periodeMillisecondes; set => Definir(ref _periodeMillisecondes, value); }
         public string Statut { get => _statut; private set => Definir(ref _statut, value); }
+
+        public string MessageVide { get => _messageVide; private set => Definir(ref _messageVide, value); }
+
+        public void ActualiserLangue()
+        {
+            Statut = RessourcesTextes.Obtenir(!_monitoring.EstEnCours
+                ? "Arrete"
+                : (_monitoring.EstEnPause ? "MonitoringPause" : "MonitoringEnCours"));
+            ActualiserMessageVide();
+        }
 
         public void ChargerAdresses(System.Collections.Generic.IEnumerable<ushort> adresses)
         {
@@ -109,14 +122,17 @@ namespace VibBus.App.ViewModels
                     CodeFonction = _session.ParametresScan.CodeFonction,
                     Adresses = Adresses.ToList(),
                     PeriodeMillisecondes = PeriodeMillisecondes,
-                    TailleHistoriqueParRegistre = 1000
+                    TailleHistoriqueParRegistre = TailleHistorique
                 };
-                await _monitoring.ExecuterAsync(
+                var execution = _monitoring.ExecuterAsync(
                     _session.Client,
                     _session.IdentifiantUnite,
                     parametres,
                     new Progress<AcquisitionMonitoring>(MettreAJourAcquisition),
                     CancellationToken.None);
+                // Pause et Stop ne sont disponibles qu'une fois le moteur réellement démarré.
+                ActualiserCommandes();
+                await execution;
                 Statut = RessourcesTextes.Obtenir("Arrete");
             }
             catch (Exception exception)
@@ -143,7 +159,13 @@ namespace VibBus.App.ViewModels
                 ValeursActuelles[ValeursActuelles.IndexOf(existante)] = acquisition;
             }
 
-            if (AdresseSelectionnee == acquisition.Adresse) ChargerHistorique();
+            ActualiserMessageVide();
+            if (AdresseSelectionnee != acquisition.Adresse) return;
+
+            // Le dernier relevé est en tête. Un relevé déjà présent vient d'un chargement complet.
+            if (Historique.Count > 0 && acquisition.Horodatage <= Historique[0].Horodatage) return;
+            Historique.Insert(0, acquisition);
+            while (Historique.Count > TailleHistorique) Historique.RemoveAt(Historique.Count - 1);
         }
 
         private void Pause()
@@ -170,11 +192,19 @@ namespace VibBus.App.ViewModels
         {
             Historique.Clear();
             if (!AdresseSelectionnee.HasValue) return;
-            foreach (var acquisition in _monitoring.ObtenirHistorique(AdresseSelectionnee.Value)) Historique.Add(acquisition);
+            foreach (var acquisition in _monitoring.ObtenirHistorique(AdresseSelectionnee.Value).Reverse()) Historique.Add(acquisition);
+        }
+
+        private void ActualiserMessageVide()
+        {
+            MessageVide = ValeursActuelles.Count > 0 || _monitoring.EstEnCours
+                ? string.Empty
+                : RessourcesTextes.Obtenir(_session.EstConnecte || Adresses.Count == 0 ? "VideMonitoring" : "VideMonitoringNonConnecte");
         }
 
         private void ActualiserCommandes()
         {
+            ActualiserMessageVide();
             AjouterSelectionCommande.Actualiser();
             RetirerAdresseCommande.Actualiser();
             DemarrerCommande.Actualiser();

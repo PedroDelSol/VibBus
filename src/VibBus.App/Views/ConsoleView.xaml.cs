@@ -7,7 +7,12 @@ namespace VibBus.App.Views
     {
         private ConsoleViewModel _vueModele;
 
-        public ConsoleView() { InitializeComponent(); }
+        public ConsoleView()
+        {
+            InitializeComponent();
+            // Les trames reçues pendant que l'onglet était masqué n'ont pas fait défiler la liste.
+            Loaded += (_, __) => DefilerVersLaFin();
+        }
 
         private void ConsoleView_DataContextChanged(object sender, System.Windows.DependencyPropertyChangedEventArgs e)
         {
@@ -17,6 +22,11 @@ namespace VibBus.App.Views
         }
 
         private void Trames_CollectionChanged(object sender, NotifyCollectionChangedEventArgs e)
+        {
+            DefilerVersLaFin();
+        }
+
+        private void DefilerVersLaFin()
         {
             if (_vueModele?.AutoScroll == true && ListeTrames.Items.Count > 0)
             {

@@ -174,4 +174,68 @@
   <data name="OrdreByteSwap" xml:space="preserve"><value>Byte Swap</value></data>
   <data name="OrdreWordSwap" xml:space="preserve"><value>Word Swap</value></data>
   <data name="OrdreByteEtWordSwap" xml:space="preserve"><value>Byte + Word Swap</value></data>
+  <data name="ValeurInvalide" xml:space="preserve"><value>Valeur invalide : la dernière valeur correcte est conservée.</value></data>
+  <data name="ReglagesVerrouilles" xml:space="preserve"><value>Déconnectez-vous pour modifier ces réglages.</value></data>
+  <data name="ActualiserPorts" xml:space="preserve"><value>Actualiser la liste des ports</value></data>
+  <data name="RaccourciDemarrer" xml:space="preserve"><value>Démarrer le scan (F5)</value></data>
+  <data name="RaccourciStop" xml:space="preserve"><value>Arrêter le scan (Échap)</value></data>
+  <data name="VideNonConnecte" xml:space="preserve"><value>Aucun registre à afficher. Connectez-vous depuis l'onglet Connexion, puis démarrez un scan.</value></data>
+  <data name="VidePretAScanner" xml:space="preserve"><value>Aucun registre à afficher. Choisissez une plage, puis cliquez sur Démarrer.</value></data>
+  <data name="VideScanEnCours" xml:space="preserve"><value>En attente des premières réponses...</value></data>
+  <data name="VideFiltres" xml:space="preserve"><value>Aucun registre ne correspond aux filtres.</value></data>
+  <data name="ResumeAffichage" xml:space="preserve"><value>{0} affichés sur {1}</value></data>
+  <data name="TempsRestant" xml:space="preserve"><value>reste environ {0}</value></data>
+  <data name="AideZones" xml:space="preserve"><value>Double-cliquez sur une zone pour aller à sa première adresse.</value></data>
+  <data name="AideAnalyse" xml:space="preserve"><value>Double-cliquez sur une ligne pour analyser le registre. Clic droit pour choisir les colonnes.</value></data>
+  <data name="VideAnalyse" xml:space="preserve"><value>Aucun registre sélectionné. Choisissez un registre ci-dessus ou double-cliquez sur une ligne du Scanner.</value></data>
+  <data name="ResultatsNombre" xml:space="preserve"><value>{0} résultats</value></data>
+  <data name="ResultatsTronques" xml:space="preserve"><value>{0} résultats, seuls les {1} premiers sont affichés</value></data>
+  <data name="AdresseBrute" xml:space="preserve"><value>Adresse brute</value></data>
+  <data name="VideMonitoring" xml:space="preserve"><value>Ajoutez au moins une adresse, puis démarrez le monitoring.</value></data>
+  <data name="VideMonitoringNonConnecte" xml:space="preserve"><value>Connectez-vous depuis l'onglet Connexion pour démarrer le monitoring.</value></data>
+  <data name="VideConsole" xml:space="preserve"><value>Les trames envoyées et reçues apparaîtront ici.</value></data>
+  <data name="ReprendreAffichage" xml:space="preserve"><value>Reprendre l'affichage</value></data>
+  <data name="LibelleTempsReponse" xml:space="preserve"><value>Temps de réponse : </value></data>
+  <data name="EtatLecture_NonLu" xml:space="preserve"><value>Non lu</value></data>
+  <data name="EtatLecture_ValideZero" xml:space="preserve"><value>Valide, zéro</value></data>
+  <data name="EtatLecture_ValideNonZero" xml:space="preserve"><value>Valide</value></data>
+  <data name="EtatLecture_IllegalDataAddress" xml:space="preserve"><value>Adresse invalide</value></data>
+  <data name="EtatLecture_IllegalFunction" xml:space="preserve"><value>Fonction refusée</value></data>
+  <data name="EtatLecture_Timeout" xml:space="preserve"><value>Sans réponse</value></data>
+  <data name="EtatLecture_ErreurCrc" xml:space="preserve"><value>Erreur CRC</value></data>
+  <data name="EtatLecture_ErreurConnexion" xml:space="preserve"><value>Connexion perdue</value></data>
+  <data name="EtatLecture_ErreurProtocole" xml:space="preserve"><value>Erreur protocole</value></data>
+  <data name="TypeZoneContigue_NonLue" xml:space="preserve"><value>Non lue</value></data>
+  <data name="TypeZoneContigue_Valide" xml:space="preserve"><value>Valide</value></data>
+  <data name="TypeZoneContigue_Invalide" xml:space="preserve"><value>Invalide</value></data>
+  <data name="TypeZoneContigue_Erreur" xml:space="preserve"><value>Erreur</value></data>
+  <data name="EtatScanner_Arret" xml:space="preserve"><value>Arrêté</value></data>
+  <data name="EtatScanner_Preparation" xml:space="preserve"><value>Préparation</value></data>
+  <data name="EtatScanner_Connexion" xml:space="preserve"><value>Connexion</value></data>
+  <data name="EtatScanner_Lecture" xml:space="preserve"><value>Lecture</value></data>
+  <data name="EtatScanner_AnalyseReponse" xml:space="preserve"><value>Lecture</value></data>
+  <data name="EtatScanner_Enregistrement" xml:space="preserve"><value>Lecture</value></data>
+  <data name="EtatScanner_AttenteInterTrame" xml:space="preserve"><value>Lecture</value></data>
+  <data name="EtatScanner_AdresseSuivante" xml:space="preserve"><value>Lecture</value></data>
+  <data name="EtatScanner_Pause" xml:space="preserve"><value>En pause</value></data>
+  <data name="EtatScanner_StopDemande" xml:space="preserve"><value>Arrêt demandé</value></data>
+  <data name="EtatScanner_Termine" xml:space="preserve"><value>Terminé</value></data>
+  <data name="EtatScanner_Erreur" xml:space="preserve"><value>Erreur</value></data>
+  <data name="EtatScanner_Deconnecte" xml:space="preserve"><value>Déconnecté</value></data>
+  <data name="CodeFonctionModbus_LectureCoils" xml:space="preserve"><value>FC01 — Coils</value></data>
+  <data name="CodeFonctionModbus_LectureEntreesDiscretes" xml:space="preserve"><value>FC02 — Discrete Inputs</value></data>
+  <data name="CodeFonctionModbus_LectureRegistresMaintien" xml:space="preserve"><value>FC03 — Holding Registers</value></data>
+  <data name="CodeFonctionModbus_LectureRegistresEntree" xml:space="preserve"><value>FC04 — Input Registers</value></data>
+  <data name="OrdreOctets_Normal" xml:space="preserve"><value>Normal</value></data>
+  <data name="OrdreOctets_ByteSwap" xml:space="preserve"><value>Byte Swap</value></data>
+  <data name="OrdreOctets_WordSwap" xml:space="preserve"><value>Word Swap</value></data>
+  <data name="OrdreOctets_ByteEtWordSwap" xml:space="preserve"><value>Byte + Word Swap</value></data>
+  <data name="Parity_None" xml:space="preserve"><value>Aucune</value></data>
+  <data name="Parity_Odd" xml:space="preserve"><value>Impaire</value></data>
+  <data name="Parity_Even" xml:space="preserve"><value>Paire</value></data>
+  <data name="Parity_Mark" xml:space="preserve"><value>Mark</value></data>
+  <data name="Parity_Space" xml:space="preserve"><value>Space</value></data>
+  <data name="StopBits_One" xml:space="preserve"><value>1</value></data>
+  <data name="StopBits_OnePointFive" xml:space="preserve"><value>1,5</value></data>
+  <data name="StopBits_Two" xml:space="preserve"><value>2</value></data>
 </root>

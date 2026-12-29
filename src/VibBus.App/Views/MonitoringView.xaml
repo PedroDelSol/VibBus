@@ -4,22 +4,22 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              mc:Ignorable="d" d:DesignHeight="620" d:DesignWidth="1150">
-    <Grid Margin="20">
+    <Grid Margin="8,14,8,6">
         <Grid.RowDefinitions><RowDefinition Height="Auto" /><RowDefinition Height="Auto" /><RowDefinition Height="*" /></Grid.RowDefinitions>
         <TextBlock Style="{StaticResource TitreVue}" Text="{Binding Source={StaticResource Textes}, Path=TitreMonitoring}" />
 
         <Border Grid.Row="1" Style="{StaticResource Carte}" Padding="11" Margin="0,0,0,12">
             <Grid>
                 <Grid.ColumnDefinitions><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="30" /><ColumnDefinition Width="Auto" /><ColumnDefinition Width="*" /></Grid.ColumnDefinitions>
-                <TextBox Grid.Column="0" Width="110" Text="{Binding AdresseAAjouter}" ToolTip="Adresse brute" />
+                <TextBox Grid.Column="0" Width="110" Margin="0,0,8,0" Text="{Binding AdresseAAjouter, UpdateSourceTrigger=PropertyChanged}" ToolTip="{Binding Source={StaticResource Textes}, Path=[AdresseBrute]}" AutomationProperties.Name="{Binding Source={StaticResource Textes}, Path=[AdresseBrute]}"><TextBox.InputBindings><KeyBinding Key="Enter" Command="{Binding AjouterAdresseCommande}" /></TextBox.InputBindings></TextBox>
                 <Button Grid.Column="1" Content="{Binding Source={StaticResource Textes}, Path=[AjouterAdresse]}" Command="{Binding AjouterAdresseCommande}" />
                 <Button Grid.Column="2" Content="{Binding Source={StaticResource Textes}, Path=[AjouterSelectionScanner]}" Command="{Binding AjouterSelectionCommande}" />
-                <StackPanel Grid.Column="4" Orientation="Horizontal"><TextBlock Text="{Binding Source={StaticResource Textes}, Path=[Periode]}" Margin="0,0,8,0" /><TextBox Width="75" Text="{Binding PeriodeMillisecondes}" /><TextBlock Text=" ms" /></StackPanel>
+                <StackPanel Grid.Column="4" Orientation="Horizontal"><TextBlock Text="{Binding Source={StaticResource Textes}, Path=[Periode]}" Margin="0,0,8,0" /><TextBox Width="75" Text="{Binding PeriodeMillisecondes, UpdateSourceTrigger=PropertyChanged}" /><TextBlock Text=" ms" /></StackPanel>
                 <StackPanel Grid.Column="5" Orientation="Horizontal" HorizontalAlignment="Right">
                     <Button Style="{StaticResource BoutonPrincipal}" Content="{Binding Source={StaticResource Textes}, Path=Demarrer}" Command="{Binding DemarrerCommande}" />
-                    <Button Content="{Binding Source={StaticResource Textes}, Path=Pause}" Command="{Binding PauseCommande}" />
-                    <Button Content="{Binding Source={StaticResource Textes}, Path=Reprendre}" Command="{Binding ReprendreCommande}" />
-                    <Button Content="{Binding Source={StaticResource Textes}, Path=Stop}" Command="{Binding StopCommande}" />
+                    <Button Style="{StaticResource BoutonPause}" Content="{Binding Source={StaticResource Textes}, Path=Pause}" Command="{Binding PauseCommande}" />
+                    <Button x:Name="BoutonReprendre" Style="{StaticResource BoutonReprise}" Content="{Binding Source={StaticResource Textes}, Path=Reprendre}" Command="{Binding ReprendreCommande}" />
+                    <Button Content="{Binding Source={StaticResource Textes}, Path=Stop}" Margin="0" Command="{Binding StopCommande}" />
                 </StackPanel>
             </Grid>
         </Border>
@@ -29,7 +29,7 @@
             <Border Style="{StaticResource Carte}" Padding="9" Margin="0,0,10,0">
                 <DockPanel>
                     <StackPanel DockPanel.Dock="Bottom" Margin="0,8,0,0">
-                        <Button Content="{Binding Source={StaticResource Textes}, Path=[Retirer]}" Command="{Binding RetirerAdresseCommande}" />
+                        <Button Content="{Binding Source={StaticResource Textes}, Path=[Retirer]}" Margin="0" Command="{Binding RetirerAdresseCommande}" />
                         <TextBlock Text="{Binding Statut}" TextWrapping="Wrap" Margin="0,8,0,0" Foreground="{StaticResource TexteSecondaire}" />
                     </StackPanel>
                     <TextBlock DockPanel.Dock="Top" Text="{Binding Source={StaticResource Textes}, Path=[AdressesSurveillees]}" FontWeight="SemiBold" Margin="0,0,0,8" />
@@ -41,24 +41,43 @@
                 <Grid.RowDefinitions><RowDefinition Height="2*" /><RowDefinition Height="*" /></Grid.RowDefinitions>
                 <DataGrid ItemsSource="{Binding ValeursActuelles}" AutoGenerateColumns="False" IsReadOnly="True">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="{Binding Source={StaticResource Textes}, Path=[Adresse]}" Binding="{Binding Adresse}" />
-                        <DataGridTextColumn Header="{Binding Source={StaticResource Textes}, Path=[Valeur]}" Binding="{Binding Valeur}" Width="*" />
-                        <DataGridTextColumn Header="{Binding Source={StaticResource Textes}, Path=[ValeurPrecedente]}" Binding="{Binding ValeurPrecedente}" Width="*" />
-                        <DataGridTextColumn Header="{Binding Source={StaticResource Textes}, Path=[Delta]}" Binding="{Binding Delta}" />
+                        <DataGridTextColumn Header="{Binding Source={StaticResource Textes}, Path=[Adresse]}" Binding="{Binding Adresse}" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                        <DataGridTextColumn Header="{Binding Source={StaticResource Textes}, Path=[Valeur]}" Binding="{Binding Valeur}" Width="*" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                        <DataGridTextColumn Header="{Binding Source={StaticResource Textes}, Path=[ValeurPrecedente]}" Binding="{Binding ValeurPrecedente}" Width="*" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                        <DataGridTextColumn Header="{Binding Source={StaticResource Textes}, Path=[Delta]}" Binding="{Binding Delta}" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
                         <DataGridTextColumn Header="{Binding Source={StaticResource Textes}, Path=[Horodatage]}" Binding="{Binding Horodatage, StringFormat=HH:mm:ss.fff}" Width="150" />
-                        <DataGridTextColumn Header="{Binding Source={StaticResource Textes}, Path=[Etat]}" Binding="{Binding Etat}" Width="150" />
+                        <DataGridTemplateColumn Header="{Binding Source={StaticResource Textes}, Path=[Etat]}" SortMemberPath="Etat" ClipboardContentBinding="{Binding Etat, Converter={StaticResource TexteEtat}}" IsReadOnly="True" Width="150">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" ToolTip="{Binding MessageErreur, TargetNullValue={x:Null}}">
+                                    <Ellipse Width="8" Height="8" Margin="0,0,8,0" Fill="{Binding Etat, Converter={StaticResource PinceauEtat}}" />
+                                    <TextBlock Text="{Binding Etat, Converter={StaticResource TexteEtat}}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                     </DataGrid.Columns>
                 </DataGrid>
+                <TextBlock Style="{StaticResource MessageVide}" Text="{Binding MessageVide}" />
                 <Border Grid.Row="1" Style="{StaticResource Carte}" Margin="0,10,0,0" Padding="8">
                     <DockPanel>
-                        <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8"><TextBlock Text="{Binding Source={StaticResource Textes}, Path=[HistoriqueAdresse]}" FontWeight="SemiBold" /><Button HorizontalAlignment="Right" Content="{Binding Source={StaticResource Textes}, Path=[EffacerHistorique]}" Command="{Binding EffacerHistoriqueCommande}" /></StackPanel>
+                        <DockPanel DockPanel.Dock="Top" Margin="4,0,0,8"><Button DockPanel.Dock="Right" Margin="0" Content="{Binding Source={StaticResource Textes}, Path=[EffacerHistorique]}" Command="{Binding EffacerHistoriqueCommande}" /><TextBlock Text="{Binding Source={StaticResource Textes}, Path=[HistoriqueAdresse]}" FontWeight="SemiBold" /></DockPanel>
                         <DataGrid ItemsSource="{Binding Historique}" AutoGenerateColumns="False" IsReadOnly="True">
                             <DataGrid.Columns>
                                 <DataGridTextColumn Header="{Binding Source={StaticResource Textes}, Path=[Horodatage]}" Binding="{Binding Horodatage, StringFormat=yyyy-MM-dd HH:mm:ss.fff}" Width="190" />
-                                <DataGridTextColumn Header="{Binding Source={StaticResource Textes}, Path=[Valeur]}" Binding="{Binding Valeur}" Width="*" />
-                                <DataGridTextColumn Header="{Binding Source={StaticResource Textes}, Path=[ValeurPrecedente]}" Binding="{Binding ValeurPrecedente}" Width="*" />
-                                <DataGridTextColumn Header="{Binding Source={StaticResource Textes}, Path=[Delta]}" Binding="{Binding Delta}" Width="*" />
-                                <DataGridTextColumn Header="{Binding Source={StaticResource Textes}, Path=[Etat]}" Binding="{Binding Etat}" Width="150" />
+                                <DataGridTextColumn Header="{Binding Source={StaticResource Textes}, Path=[Valeur]}" Binding="{Binding Valeur}" Width="*" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                                <DataGridTextColumn Header="{Binding Source={StaticResource Textes}, Path=[ValeurPrecedente]}" Binding="{Binding ValeurPrecedente}" Width="*" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                                <DataGridTextColumn Header="{Binding Source={StaticResource Textes}, Path=[Delta]}" Binding="{Binding Delta}" Width="*" ElementStyle="{StaticResource CelluleNombre}" HeaderStyle="{StaticResource EnteteNombre}" />
+                                <DataGridTemplateColumn Header="{Binding Source={StaticResource Textes}, Path=[Etat]}" SortMemberPath="Etat" ClipboardContentBinding="{Binding Etat, Converter={StaticResource TexteEtat}}" IsReadOnly="True" Width="150">
+                        <DataGridTemplateColumn.CellTemplate>
+                            <DataTemplate>
+                                <StackPanel Orientation="Horizontal" ToolTip="{Binding MessageErreur, TargetNullValue={x:Null}}">
+                                    <Ellipse Width="8" Height="8" Margin="0,0,8,0" Fill="{Binding Etat, Converter={StaticResource PinceauEtat}}" />
+                                    <TextBlock Text="{Binding Etat, Converter={StaticResource TexteEtat}}" />
+                                </StackPanel>
+                            </DataTemplate>
+                        </DataGridTemplateColumn.CellTemplate>
+                    </DataGridTemplateColumn>
                             </DataGrid.Columns>
                         </DataGrid>
                     </DockPanel>

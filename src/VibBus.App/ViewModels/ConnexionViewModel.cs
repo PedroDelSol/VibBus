@@ -97,9 +97,7 @@ namespace VibBus.App.ViewModels
             try
             {
                 await _session.ConnecterAsync(CancellationToken.None);
-                EtatConnexion = ModeConnexion == ModeConnexion.Tcp
-                    ? string.Format(RessourcesTextes.Obtenir("ConnecteTcp"), AdresseIp, PortTcp, UnitId)
-                    : string.Format(RessourcesTextes.Obtenir("ConnecteRtu"), PortSerie, SlaveId);
+                EtatConnexion = DecrireConnexion();
             }
             catch (Exception exception)
             {
@@ -169,6 +167,20 @@ namespace VibBus.App.ViewModels
             NotifierChangement(nameof(EstConnecte));
             ConnecterCommande.Actualiser();
             DeconnecterCommande.Actualiser();
+        }
+
+        public void ActualiserLangue()
+        {
+            EtatConnexion = EstConnecte
+                ? DecrireConnexion()
+                : RessourcesTextes.Obtenir(_session.ConnexionPerdue ? "ConnexionPerdue" : "NonConnecte");
+        }
+
+        private string DecrireConnexion()
+        {
+            return ModeConnexion == ModeConnexion.Tcp
+                ? string.Format(RessourcesTextes.Obtenir("ConnecteTcp"), AdresseIp, PortTcp, UnitId)
+                : string.Format(RessourcesTextes.Obtenir("ConnecteRtu"), PortSerie, SlaveId);
         }
     }
 }

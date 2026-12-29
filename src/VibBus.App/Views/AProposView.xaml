@@ -27,10 +27,11 @@
 
                 <StackPanel Grid.Column="2" VerticalAlignment="Center">
                     <StackPanel Orientation="Horizontal">
-                        <Border Width="92" Height="92" CornerRadius="46" ClipToBounds="True"
-                                BorderBrush="{StaticResource Accent}" BorderThickness="2" Margin="0,0,16,0">
-                            <Image Source="/VibBus;component/Resources/AvatarPierre.jpg" Stretch="UniformToFill" />
-                        </Border>
+                        <Ellipse Width="92" Height="92" Margin="0,0,16,0" Stroke="{StaticResource Accent}" StrokeThickness="2">
+                            <Ellipse.Fill>
+                                <ImageBrush ImageSource="/VibBus;component/Resources/AvatarPierre.jpg" Stretch="UniformToFill" />
+                            </Ellipse.Fill>
+                        </Ellipse>
                         <StackPanel VerticalAlignment="Center">
                             <TextBlock Text="VibBus" FontSize="38" FontWeight="Bold" Foreground="{StaticResource Accent}" />
                             <TextBlock Text="{Binding Source={StaticResource Textes}, Path=Slogan}"
