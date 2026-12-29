@@ -171,7 +171,9 @@ namespace VibBus.App.ViewModels
 
         public void ActualiserLangue()
         {
-            EtatConnexion = EstConnecte ? DecrireConnexion() : RessourcesTextes.Obtenir("NonConnecte");
+            EtatConnexion = EstConnecte
+                ? DecrireConnexion()
+                : RessourcesTextes.Obtenir(_session.ConnexionPerdue ? "ConnexionPerdue" : "NonConnecte");
         }
 
         private string DecrireConnexion()
