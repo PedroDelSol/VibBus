@@ -83,6 +83,31 @@ namespace VibBus.Tests.Monitoring
             Assert.AreEqual(2, nombreAcquisitions);
         }
 
+        [TestMethod]
+        [Timeout(3000)]
+        public async Task PeriodeInvalide_NEmpechePasUnDemarrageUlterieur()
+        {
+            var monitoring = new MonitoringModbus();
+            var client = new ClientMonitoringFaux();
+            var parametres = Parametres(new ushort[] { 1 }, 10);
+            parametres.PeriodeMillisecondes = 10;
+
+            try
+            {
+                await monitoring.ExecuterAsync(client, 1, parametres);
+                Assert.Fail("La période de 10 ms aurait dû être refusée.");
+            }
+            catch (ArgumentOutOfRangeException)
+            {
+                // Résultat attendu avant toute lecture.
+            }
+
+            Assert.IsFalse(monitoring.EstEnCours);
+            parametres.PeriodeMillisecondes = 50;
+            await monitoring.ExecuterAsync(client, 1, parametres, new ProgressionImmediate<AcquisitionMonitoring>(_ => monitoring.DemanderArret()));
+            Assert.AreEqual(1, monitoring.ObtenirHistorique(1).Count);
+        }
+
         private static ParametresMonitoring Parametres(ushort[] adresses, int historique)
         {
             return new ParametresMonitoring

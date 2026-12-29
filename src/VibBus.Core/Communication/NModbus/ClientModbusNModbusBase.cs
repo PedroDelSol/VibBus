@@ -80,6 +80,8 @@ namespace VibBus.Core.Communication.NModbus
             Maitre.Transport.WriteTimeout = TimeoutMillisecondes;
             // Les retries sont gérés par ScannerModbus pour rester testables et déterministes.
             Maitre.Transport.Retries = 0;
+            // Sans ce réglage, NModbus réessaie sans fin sur l'exception 06 (équipement occupé).
+            Maitre.Transport.SlaveBusyUsesRetryCount = true;
             _estConnecte = true;
         }
 
@@ -96,6 +98,13 @@ namespace VibBus.Core.Communication.NModbus
             try
             {
                 return await operation().ConfigureAwait(false);
+            }
+            catch (global::NModbus.SlaveException exception)
+                when (exception.SlaveExceptionCode == global::NModbus.SlaveExceptionCodes.SlaveDeviceBusy)
+            {
+                const string message = "L'équipement est occupé (exception Modbus 06).";
+                Journal.AjouterErreur(message);
+                throw new ExceptionLectureModbus(Types.EtatLecture.ErreurProtocole, message, false, exception, true);
             }
             catch (global::NModbus.SlaveException exception)
             {

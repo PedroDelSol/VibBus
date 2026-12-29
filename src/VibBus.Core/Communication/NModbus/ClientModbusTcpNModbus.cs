@@ -53,7 +53,7 @@ namespace VibBus.Core.Communication.NModbus
 
                 await connexion.ConfigureAwait(false);
                 _clientTcp.NoDelay = true;
-                _ressource = new RessourceFluxObserve(_clientTcp.GetStream(), Journal, true);
+                _ressource = new RessourceFluxObserve(_clientTcp.GetStream(), Journal);
                 var fabrique = new global::NModbus.ModbusFactory();
                 var transport = fabrique.CreateIpTransport(_ressource);
                 DefinirMaitre(new global::NModbus.Device.ModbusIpMaster(transport));
