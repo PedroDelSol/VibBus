@@ -48,6 +48,11 @@ namespace VibBus.App.Services
 
         public bool EstConnecte => _client?.EstConnecte == true;
 
+        /// <summary>
+        /// La connexion a été coupée pendant une lecture, sans déconnexion demandée.
+        /// </summary>
+        public bool ConnexionPerdue => _client != null && !_client.EstConnecte;
+
         public byte IdentifiantUnite => ModeConnexion == ModeConnexion.Tcp
             ? ConfigurationTcp.UnitId
             : ConfigurationRtu.SlaveId;

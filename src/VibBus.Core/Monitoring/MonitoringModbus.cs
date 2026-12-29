@@ -67,9 +67,9 @@ namespace VibBus.Core.Monitoring
             if (client == null) throw new ArgumentNullException(nameof(client));
             if (parametres == null) throw new ArgumentNullException(nameof(parametres));
             if (!client.EstConnecte) throw new InvalidOperationException("Le client Modbus n'est pas connecté.");
+            parametres.Valider();
             if (Interlocked.CompareExchange(ref _executionActive, 1, 0) != 0) throw new InvalidOperationException("Le monitoring est déjà actif.");
 
-            parametres.Valider();
             _stopDemande = false;
             _pauseDemandee = false;
             _annulationAttente = CancellationTokenSource.CreateLinkedTokenSource(jetonAnnulation);

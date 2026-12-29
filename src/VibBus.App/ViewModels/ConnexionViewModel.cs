@@ -1,5 +1,6 @@
 using System;
 using System.Collections.ObjectModel;
+using System.ComponentModel;
 using System.IO.Ports;
 using System.Linq;
 using System.Threading;
@@ -29,7 +30,8 @@ namespace VibBus.App.ViewModels
             ConnecterCommande = new CommandeAsynchrone(ConnecterAsync, () => !_session.EstConnecte && !_session.OperationActive);
             DeconnecterCommande = new CommandeAsynchrone(DeconnecterAsync, () => _session.EstConnecte && !_session.OperationActive);
             ActualiserPortsCommande = new CommandeDelegate(ActualiserPorts);
-            _session.EtatConnexionModifie += (_, __) => ActualiserEtat();
+            _session.EtatConnexionModifie += (_, __) => SessionConnexionModifiee();
+            _session.PropertyChanged += Session_PropertyChanged;
             ActualiserPorts();
         }
 
@@ -126,6 +128,31 @@ namespace VibBus.App.ViewModels
                 _session.OperationActive = false;
                 ActualiserEtat();
             }
+        }
+
+        private void SessionConnexionModifiee()
+        {
+            // Hors opération de cet écran, la session a été déconnectée par Nouveau ou Ouvrir.
+            if (!_session.OperationActive && !_session.EstConnecte)
+            {
+                EtatConnexion = RessourcesTextes.Obtenir("NonConnecte");
+            }
+
+            ActualiserEtat();
+        }
+
+        private void Session_PropertyChanged(object sender, PropertyChangedEventArgs e)
+        {
+            if (e.PropertyName != nameof(SessionVibBus.OperationActive)) return;
+
+            // Une coupure n'est détectée que par une lecture : elle est donc connue
+            // au plus tard à la fin du scan ou du monitoring.
+            if (!_session.OperationActive && _session.ConnexionPerdue)
+            {
+                EtatConnexion = RessourcesTextes.Obtenir("ConnexionPerdue");
+            }
+
+            ActualiserEtat();
         }
 
         private void ActualiserPorts()

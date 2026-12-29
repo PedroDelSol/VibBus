@@ -37,6 +37,19 @@ namespace VibBus.Tests.Journalisation
         }
 
         [TestMethod]
+        public void Journal_DecodeUneExceptionTcpSansInventerDAdresse()
+        {
+            var journal = new JournalTrames();
+
+            journal.Ajouter(DirectionTrame.Rx, new byte[] { 0, 1, 0, 0, 0, 3, 5, 0x83, 2 }, true);
+            journal.Ajouter(DirectionTrame.Rx, new byte[] { 0, 2, 0, 0, 0, 7, 5, 3, 4, 0, 1, 0, 2 }, true);
+
+            var lignes = journal.ObtenirInstantane();
+            Assert.AreEqual("Unité : 5 | FC : 83 | Exception : 02", lignes[0].Decodage);
+            Assert.AreEqual("Unité : 5 | FC : 03", lignes[1].Decodage);
+        }
+
+        [TestMethod]
         public void Journal_EffacerReinitialiseEntreesEtCompteurs()
         {
             var journal = new JournalTrames();
